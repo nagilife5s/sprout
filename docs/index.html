@@ -148,6 +148,74 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--leaf)}
   table{font-size:14px}
   .card{padding:20px}
 }
+
+/* 舞台：見出し・グラフ・スライダーを濃い緑の1枚にまとめる（明暗どちらのテーマでも同じ色） */
+.stage{padding:20px 16px 16px;background:radial-gradient(130% 90% at 100% 0%,#2f7354 0%,#1c4a37 34%,#0f2a1f 100%);box-shadow:0 18px 44px #0f2a1f55,inset 0 1px 0 #ffffff1f}
+.stage::before{content:"";position:absolute;left:-80px;bottom:-120px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#5fc48d30,#5fc48d00 70%);pointer-events:none}
+.stage>*{position:relative;z-index:1}
+.stage .top{display:flex;align-items:flex-start;gap:8px;padding:0 4px}
+.stage .sumtxt{flex:1;min-width:0}
+.stage .big{text-shadow:0 2px 18px #b6e06a40}
+.plantbox{flex:none;width:84px;text-align:center;margin-top:-6px}
+.plantbox svg{width:84px;height:84px;display:block;overflow:visible}
+.plantbox span{display:block;font-size:10.5px;color:#cfe3d6;letter-spacing:.08em;margin-top:-4px}
+.pop{animation:pop .55s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.55);opacity:.2}to{transform:scale(1);opacity:1}}
+.plantbox svg g{transform-origin:50px 90px;transform-box:view-box}
+.sway{animation:sway 5s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
+.stage .ctl{padding:0 4px;margin-top:12px}
+.stage .range{margin:14px 0 4px;padding:0 4px}
+.stage .seg{background:#ffffff12;border-color:#ffffff24;color:#cfe3d6}
+.stage .seg.on{background:#f1f7f2;border-color:#f1f7f2;color:#14261c}
+.stage .range .custom{color:#cfe3d6}
+.stage select{background:#ffffff14;border-color:#ffffff2a;color:#f1f7f2}
+.stage select option{color:#15221b}
+.stage .legend{color:#b9d2c2;padding:0 4px}
+.stage .legend i{border-top-color:#b6e06a}
+.stage .legend i.b{border-top-color:#b6e06a38}.stage .legend i.p{border-top-color:#e8f3ea99}.stage .legend i.o{border-top-color:#f0a94b}.stage .legend i.g{border-top-color:#f2d27a}
+svg#chart.reveal{animation:reveal 1s cubic-bezier(.3,.7,.2,1)}
+@keyframes reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.halo{animation:halo 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes halo{from{transform:scale(.6);opacity:.55}to{transform:scale(2.4);opacity:0}}
+/* スライダー */
+.quick{display:grid;gap:10px;margin-top:14px;padding:12px 14px;border-radius:18px;background:#00000026;border:1px solid #ffffff14}
+.quick label{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 8px;font-size:12.5px;color:#cfe3d6}
+.quick em{font-style:normal;opacity:.75;margin-left:6px}
+.quick b{font:700 19px/1.2 var(--num);color:#fff;font-variant-numeric:tabular-nums}
+.quick input[type=range]{grid-column:1/-1;-webkit-appearance:none;appearance:none;width:100%;height:30px;background:none;border:none;padding:0;margin:0;--p:50%}
+.quick input[type=range]:focus{outline:none}
+.quick input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,#b6e06a var(--p),#ffffff26 var(--p))}
+.quick input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:linear-gradient(90deg,#b6e06a var(--p),#ffffff26 var(--p))}
+.quick input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:none;margin-top:-10px;box-shadow:0 2px 10px #0006,0 0 0 5px #b6e06a45;transition:transform .15s,box-shadow .15s}
+.quick input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:none;box-shadow:0 2px 10px #0006,0 0 0 5px #b6e06a45}
+.quick input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15);box-shadow:0 2px 14px #0008,0 0 0 9px #b6e06a55}
+/* とどく年 */
+.miles{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.miles::-webkit-scrollbar{display:none}
+.miles:empty{display:none}
+.mile{flex:none;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:10px 14px;box-shadow:var(--shadow);min-width:118px}
+.mile small{display:block;color:var(--dim);font-size:11.5px}
+.mile b{display:block;font:700 18px/1.3 var(--num)}
+.mile.on{border-color:var(--leaf);box-shadow:0 0 0 2px var(--leaf) inset,var(--shadow)}
+/* 手ざわり */
+button{transition:transform .12s ease,background .2s,color .2s,border-color .2s,box-shadow .2s}
+button:active{transform:scale(.95)}
+.card,.tile{transition:transform .2s,box-shadow .2s}
+.tile b{transition:color .2s}
+.tabs button.on svg{animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
+tbody tr{transition:background .15s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(max-width:959px){body[data-t] [data-tab]>*{animation:rise .35s ease both}body[data-t] [data-tab]>*:nth-child(2){animation-delay:.04s}body[data-t] [data-tab]>*:nth-child(3){animation-delay:.08s}body[data-t] [data-tab]>*:nth-child(n+4){animation-delay:.12s}}
+@media(min-width:960px){
+  .stage{padding:28px 26px 22px}
+  .stage .big{font-size:68px}
+  .plantbox{width:128px}.plantbox svg{width:128px;height:128px}.plantbox span{font-size:12px}
+  .quick{grid-template-columns:1fr 1fr;gap:22px;padding:14px 18px}
+  .card:hover,.tile:hover,.mile:hover{transform:translateY(-2px);box-shadow:0 2px 4px #1522180f,0 14px 32px #1522181c}
+  @media(hover:hover){tbody tr:hover{background:var(--field)}}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <body data-t="view">
 <div class="app">
@@ -171,18 +239,22 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--leaf)}
     </div>
   </aside>
   <main class="main" data-tab="view">
-    <section class="hero">
-      <div class="head" id="sumHead"></div>
-      <div class="big" id="sumBig"></div>
-      <div class="sub" id="sumSub"></div>
+    <section class="hero stage">
+      <div class="top">
+        <div class="sumtxt"><div class="head" id="sumHead"></div><div class="big" id="sumBig"></div><div class="sub" id="sumSub"></div></div>
+        <div class="plantbox"><svg id="plant" viewBox="0 0 100 100" aria-hidden="true"></svg><span id="plantName"></span></div>
+      </div>
       <div class="ctl"><span id="views" style="display:contents"></span><button class="sw" id="realBtn" role="switch"><i></i>今の価値で見る</button></div>
-    </section>
-    <section class="card">
       <div class="range" id="range"></div>
       <svg id="chart" role="img" aria-label="資産の見通しグラフ"></svg>
       <div class="legend"><span><i></i>ふつう</span><span><i class="b"></i>低め〜高め</span><span><i class="p"></i>積み立てた元本</span><span id="legGoal" hidden><i class="g"></i>目標</span><span id="legOver" hidden><i class="o"></i>NISAの枠を超える年</span></div>
-      <p class="note">毎年同じ割合で増えたとした場合の見通しです。実際は減る年もあります。グラフをなぞると、その年の金額が見られます。</p>
+      <div class="quick">
+        <label><span>毎月の積立<em id="qmWho"></em></span><b id="qmVal"></b><input type="range" id="qm" data-q="m" min="0" max="30" step="0.5" aria-label="毎月の積立"></label>
+        <label><span>増え方の見込み（ふつう）</span><b id="qrVal"></b><input type="range" id="qr" data-q="r" min="0" max="10" step="0.5" aria-label="増え方の見込み"></label>
+      </div>
     </section>
+    <div class="miles" id="miles"></div>
+    <p class="note" style="margin:0">毎年同じ割合で増えたとした場合の見通しです。実際は減る年もあります。グラフをなぞると、その年の金額が見られます。</p>
     <div class="tiles" id="tiles"></div>
     <div id="msgs"></div>
     <section class="card"><h2>年ごとの見通し</h2><div class="tblwrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></section>
@@ -392,63 +464,124 @@ function renderRange(){
   $('range').innerHTML=opts.map(o=>'<button class="seg'+(range.mode===o[0]?' on':'')+'" data-range="'+o[0]+'">'+o[1]+'</button>').join('')+
     '<span class="custom">'+sel1('rf',fromY,uniq.slice(0,-1))+'〜'+sel1('rt',toY,uniq.slice(1))+'年</span>';
 }
-let G=null;
-function draw(){
-  const svg=$('chart'),W=Math.max(280,svg.clientWidth||svg.parentNode.clientWidth-32||320),H=wide()?Math.min(440,Math.max(320,innerHeight*0.42)):250;
-  const a=win.a,b=win.b,L=50,Rm=14,T=20,B=30,Y1=H-B;
-  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('height',H);
-  const sl=arr=>arr.slice(a,b+1);
-  const goalOn=view==='all'&&st.goal.amount>0&&st.goal.year>=NOW.y;
+let G=null,shown=null,raf=0,heroVal=null,heroRaf=0,plantStage=-1;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ease=t=>1-Math.pow(1-t,3);
+// これから描く形（期間の中の値と、たて軸の上限）
+function snap(){
+  const a=win.a,b=win.b,sl=arr=>arr.slice(a,b+1);
+  const goalOn=view==='all'&&st.goal.amount>0&&st.goal.year>=NOW.y,gIdx=st.goal.year-NOW.y+1;
   let max=Math.max(1,...sl(R.hi),...sl(R.pri),...sl(R.mid),...sl(R.lo));
-  const gIdx=st.goal.year-NOW.y+1;
   if(goalOn&&gIdx>=a&&gIdx<=b&&st.goal.amount<max*2.5)max=Math.max(max,st.goal.amount);
   const exp=Math.pow(10,Math.floor(Math.log10(max))),step=[0.2,0.5,1,2,5,10].map(k=>k*exp).find(s=>max/s<=5),top=Math.ceil(max/step)*step;
+  return {a:a,b:b,lo:sl(R.lo),mid:sl(R.mid),hi:sl(R.hi),pri:sl(R.pri),top:top,step:step,goalOn:goalOn,gIdx:gIdx};
+}
+// 前の形から新しい形へ、なめらかに動かす
+function draw(){
+  const to=snap();cancelAnimationFrame(raf);
+  if(RM||!shown||shown.a!==to.a||shown.b!==to.b){shown=to;paint(to,to);return}
+  const from=shown,t0=performance.now(),mix=(p,q,t)=>q.map((v,i)=>p[i]+(v-p[i])*t);
+  const same=from.top===to.top&&['lo','mid','hi','pri'].every(k=>from[k].every((v,i)=>Math.abs(v-to[k][i])<1));
+  if(same){shown=to;paint(to,to);return}
+  (function tick(now){
+    const t=Math.min(1,Math.max(0,(now-t0)/280)),e=ease(t);
+    const cur={a:to.a,b:to.b,lo:mix(from.lo,to.lo,e),mid:mix(from.mid,to.mid,e),hi:mix(from.hi,to.hi,e),pri:mix(from.pri,to.pri,e),top:from.top+(to.top-from.top)*e};
+    shown=cur;paint(cur,to);
+    if(t<1)raf=requestAnimationFrame(tick);else shown=to;
+  })(t0);
+}
+function paint(d,m){
+  const svg=$('chart'),W=Math.max(260,svg.clientWidth||300),H=wide()?Math.min(440,Math.max(320,innerHeight*0.4)):236;
+  const a=m.a,b=m.b,L=46,Rm=12,T=30,B=28,Y1=H-B,top=d.top;
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('height',H);
   const x=j=>L+(W-L-Rm)*(j-a)/(b-a),y=v=>Y1-(Y1-T)*v/top;
-  G={x:x,L:L,W:W,Rm:Rm};
-  const pts=arr=>{let s='';for(let j=a;j<=b;j++)s+=(j>a?'L':'M')+x(j).toFixed(1)+' '+y(arr[j]).toFixed(1);return s};
-  let g='<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--leaf)" stop-opacity=".28"/><stop offset="1" stop-color="var(--leaf)" stop-opacity="0"/></linearGradient></defs>';
-  for(let v=0;v<=top*1.001;v+=step)g+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--faint)">'+(v?man(v).replace('円',''):'0')+'</text>';
+  G={L:L,W:W,Rm:Rm};
+  const pts=arr=>arr.map((v,i)=>(i?'L':'M')+x(a+i).toFixed(1)+' '+y(v).toFixed(1)).join('');
+  let g='<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6e06a" stop-opacity=".42"/><stop offset="1" stop-color="#b6e06a" stop-opacity="0"/></linearGradient>'+
+    '<linearGradient id="gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5fc48d"/><stop offset="1" stop-color="#d4f08a"/></linearGradient>'+
+    '<filter id="glow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="5"/></filter></defs>';
+  for(let v=0;v<=top*1.02;v+=m.step)g+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#ffffff17" stroke-width="1"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11" fill="#9dbdab">'+(v?man(v).replace('円',''):'0')+'</text>';
   const span=b-a,xs=[1,2,5,10,20,25,50].find(s=>span/s<=Math.max(3,Math.floor((W-L-Rm)/58)))||50;
-  for(let j=Math.max(a,1);j<=b;j++)if(R.years[j]%xs===0)g+='<text x="'+x(j)+'" y="'+(Y1+19)+'" text-anchor="middle" font-size="11" fill="var(--faint)">'+R.years[j]+'</text>';
-  let band=pts(R.hi);for(let j=b;j>=a;j--)band+='L'+x(j).toFixed(1)+' '+y(R.lo[j]).toFixed(1);
-  g+='<path d="'+band+'Z" fill="var(--band)"/>';
-  g+='<path d="'+pts(R.mid)+'L'+x(b)+' '+Y1+'L'+x(a)+' '+Y1+'Z" fill="url(#ga)"/>';
-  g+='<path d="'+pts(R.pri)+'" fill="none" stroke="var(--faint)" stroke-width="1.5" stroke-dasharray="4 4"/>';
-  g+='<path d="'+pts(R.mid)+'" fill="none" stroke="var(--leaf)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+  for(let j=Math.max(a,1);j<=b;j++)if(R.years[j]%xs===0)g+='<text x="'+x(j)+'" y="'+(Y1+19)+'" text-anchor="middle" font-size="11" fill="#9dbdab">'+R.years[j]+'</text>';
+  let band=pts(d.hi);for(let i=d.lo.length-1;i>=0;i--)band+='L'+x(a+i).toFixed(1)+' '+y(d.lo[i]).toFixed(1);
+  g+='<path d="'+band+'Z" fill="#b6e06a" opacity=".16"/>';
+  g+='<path d="'+pts(d.mid)+'L'+x(b)+' '+Y1+'L'+x(a)+' '+Y1+'Z" fill="url(#ga)"/>';
+  g+='<path d="'+pts(d.pri)+'L'+x(b)+' '+Y1+'L'+x(a)+' '+Y1+'Z" fill="#0b1f17" opacity=".38"/>';
+  g+='<path d="'+pts(d.pri)+'" fill="none" stroke="#e8f3ea" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="4 4"/>';
+  g+='<path d="'+pts(d.mid)+'" fill="none" stroke="#b6e06a" stroke-width="6" opacity=".55" filter="url(#glow)"/>';
+  g+='<path d="'+pts(d.mid)+'" fill="none" stroke="url(#gl)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>';
   let anyOver=false;
-  for(let j=Math.max(a+1,1);j<=b;j++)if(R.over[j]>0.5){anyOver=true;g+='<line x1="'+x(j-1)+'" x2="'+x(j)+'" y1="'+(Y1+3)+'" y2="'+(Y1+3)+'" stroke="var(--amber)" stroke-width="3"/>'}
+  for(let j=Math.max(a+1,1);j<=b;j++)if(R.over[j]>0.5){anyOver=true;g+='<line x1="'+x(j-1)+'" x2="'+x(j)+'" y1="'+(Y1+3)+'" y2="'+(Y1+3)+'" stroke="#f0a94b" stroke-width="3"/>'}
   $('legOver').hidden=!anyOver;
-  // 目標の線
-  const showGoal=goalOn&&st.goal.amount<=top;$('legGoal').hidden=!showGoal;
-  if(showGoal){const gy=y(st.goal.amount);g+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+gy+'" y2="'+gy+'" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="6 4"/>';
-    if(gIdx>=a&&gIdx<=b)g+='<circle cx="'+x(gIdx)+'" cy="'+gy+'" r="4" fill="var(--card)" stroke="var(--amber)" stroke-width="2"/>'}
-  // 使い始める年・まとまった引き出しの印
+  const showGoal=m.goalOn&&st.goal.amount<=top*1.001;$('legGoal').hidden=!showGoal;
+  if(showGoal){const gy=y(st.goal.amount);g+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+gy+'" y2="'+gy+'" stroke="#f2d27a" stroke-width="1.5" stroke-dasharray="6 4"/>';
+    if(m.gIdx>=a&&m.gIdx<=b)g+='<circle cx="'+x(m.gIdx)+'" cy="'+gy+'" r="4.5" fill="#143326" stroke="#f2d27a" stroke-width="2"/>'}
   who().forEach(p=>{
-    if(p.withdraw.on){const j=p.birthYear+p.withdraw.fromAge-NOW.y+1;if(j>=a&&j<=b&&j>0)g+='<line x1="'+x(j)+'" x2="'+x(j)+'" y1="'+T+'" y2="'+Y1+'" stroke="var(--faint)" stroke-width="1" stroke-dasharray="2 4"/><text x="'+Math.min(x(j)+4,W-Rm-44)+'" y="'+(T+2)+'" font-size="10.5" fill="var(--dim)">使い始め</text>'}
-    p.lumps.forEach(l=>{const j=l.year-NOW.y+1;if(j>=Math.max(a,1)&&j<=b)g+='<path d="M'+x(j)+' '+(Y1-1)+'l-4.500 -7h9z" fill="var(--amber)"/>'});
+    if(p.withdraw.on){const j=p.birthYear+p.withdraw.fromAge-NOW.y+1;if(j>=a&&j<=b&&j>0)g+='<line x1="'+x(j)+'" x2="'+x(j)+'" y1="'+T+'" y2="'+Y1+'" stroke="#ffffff55" stroke-width="1" stroke-dasharray="2 4"/><text x="'+Math.min(x(j)+4,W-Rm-46)+'" y="'+(Y1-6)+'" font-size="10.5" fill="#cfe3d6">使い始め</text>'}
+    p.lumps.forEach(l=>{const j=l.year-NOW.y+1;if(j>=Math.max(a,1)&&j<=b)g+='<path d="M'+x(j)+' '+(Y1-1)+'l-5 -8h10z" fill="#f0a94b"/>'});
   });
-  // 選んでいる年
-  const sx=x(sel),sy=y(R.mid[sel]),lab=R.years[sel]+'年　'+man(R.mid[sel]),tw=lab.length*11.5+16,tx=Math.max(L,Math.min(W-Rm-tw,sx-tw/2)),ty=Math.max(2,sy-40);
-  g+='<line x1="'+sx+'" x2="'+sx+'" y1="'+T+'" y2="'+Y1+'" stroke="var(--ink)" stroke-width="1" opacity=".35"/>';
-  g+='<circle cx="'+sx+'" cy="'+y(R.hi[sel])+'" r="3" fill="var(--leaf)" opacity=".5"/><circle cx="'+sx+'" cy="'+y(R.lo[sel])+'" r="3" fill="var(--leaf)" opacity=".5"/>';
-  g+='<circle cx="'+sx+'" cy="'+sy+'" r="6" fill="var(--leaf)" stroke="var(--card)" stroke-width="2.5"/>';
-  g+='<rect x="'+tx+'" y="'+ty+'" width="'+tw+'" height="24" rx="12" fill="var(--ink)"/><text x="'+(tx+tw/2)+'" y="'+(ty+16.5)+'" text-anchor="middle" font-size="12" font-weight="700" fill="var(--card)">'+lab+'</text>';
+  const k=sel-a,sx=x(sel),sy=y(d.mid[k]),lab=R.years[sel]+'年　'+man(d.mid[k]),tw=lab.length*11.5+18,tx=Math.max(2,Math.min(W-Rm-tw,sx-tw/2)),ty=Math.max(1,sy-42);
+  g+='<line x1="'+sx+'" x2="'+sx+'" y1="'+T+'" y2="'+Y1+'" stroke="#fff" stroke-width="1" opacity=".3"/>';
+  g+='<circle cx="'+sx+'" cy="'+y(d.hi[k])+'" r="3" fill="#b6e06a" opacity=".6"/><circle cx="'+sx+'" cy="'+y(d.lo[k])+'" r="3" fill="#b6e06a" opacity=".6"/>';
+  g+='<circle class="halo" cx="'+sx+'" cy="'+sy+'" r="7" fill="#b6e06a"/><circle cx="'+sx+'" cy="'+sy+'" r="6.5" fill="#b6e06a" stroke="#fff" stroke-width="2.5"/>';
+  g+='<rect x="'+tx+'" y="'+ty+'" width="'+tw+'" height="26" rx="13" fill="#fff"/><text x="'+(tx+tw/2)+'" y="'+(ty+17.5)+'" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14261c">'+lab+'</text>';
   svg.innerHTML=g;
+}
+// 金額に合わせて育つ芽
+const STAGES=[[1e6,'たね'],[5e6,'ふたば'],[15e6,'若い芽'],[5e7,'若木'],[1e8,'木'],[Infinity,'実りの木']];
+function plant(v){
+  const s=STAGES.findIndex(x=>v<x[0]);if(s===plantStage)return;plantStage=s;
+  const h=[8,22,38,44,50,54][s],topY=90-h;
+  let g='<ellipse cx="50" cy="91" rx="'+(18+s*3)+'" ry="4.500" fill="#000" opacity=".22"/><g class="pop"><g class="sway">';
+  g+='<path d="M50 90V'+topY+'" stroke="'+(s>=3?'#8a6a45':'#7fcf9a')+'" stroke-width="'+(2.5+s*0.9)+'" stroke-linecap="round"/>';
+  const leaf=(yy,size,dir,col)=>'<ellipse cx="'+(50+dir*size*0.82)+'" cy="'+(yy-size*0.25)+'" rx="'+size+'" ry="'+size*0.46+'" fill="'+col+'" transform="rotate('+(-dir*28)+' 50 '+yy+')"/>';
+  if(s===0)g+='<ellipse cx="50" cy="88" rx="7" ry="5" fill="#8a6a45"/>'+leaf(topY,5,1,'#b6e06a');
+  else if(s<3){for(let i=0;i<s;i++){const yy=topY+i*14,sz=(10+s*3)-i*2;g+=leaf(yy,sz,-1,'#5fc48d')+leaf(yy,sz+2,1,'#b6e06a')}}
+  else{const r=[0,0,0,17,22,26][s];
+    g+='<circle cx="'+(50-r*0.72)+'" cy="'+(topY+r*0.38)+'" r="'+r*0.72+'" fill="#3fa672"/><circle cx="'+(50+r*0.72)+'" cy="'+(topY+r*0.38)+'" r="'+r*0.72+'" fill="#4fb57f"/><circle cx="50" cy="'+(topY-r*0.15)+'" r="'+r+'" fill="#5fc48d"/><circle cx="'+(50+r*0.3)+'" cy="'+(topY-r*0.45)+'" r="'+r*0.5+'" fill="#b6e06a" opacity=".75"/>';
+    if(s===5)[[-14,4],[10,-12],[18,8],[-4,-18],[2,10]].forEach(q=>{g+='<circle cx="'+(50+q[0])+'" cy="'+(topY+q[1])+'" r="3.600" fill="#f2d27a"/>'})}
+  $('plant').innerHTML=g+'</g></g>';$('plantName').textContent=STAGES[s][1];
+}
+function setBig(v){const f=fmt(v);$('sumBig').innerHTML='<small>約</small> '+f[0]+'<small>'+f[1]+'</small>'}
+function roll(v){
+  cancelAnimationFrame(heroRaf);
+  if(RM||heroVal==null||Math.abs(heroVal-v)<1){heroVal=v;setBig(v);return}
+  const f=heroVal,t0=performance.now();
+  (function tick(now){const t=Math.min(1,Math.max(0,(now-t0)/320));heroVal=f+(v-f)*ease(t);setBig(heroVal);if(t<1)heroRaf=requestAnimationFrame(tick);else heroVal=v})(t0);
+}
+// スライダーが動かす相手：見ている人（家族合計なら1人目）の、今の積立
+function qPlan(){const p=who()[0];return {p:p,pl:p.plans.find(pl=>NOW.y>=pl.from&&NOW.y<=pl.to)||p.plans[0]}}
+function syncQuick(){
+  const q=qPlan(),mv=q.pl.monthly/10000,qm=$('qm'),qr=$('qr');
+  if(document.activeElement!==qm){qm.max=Math.max(30,Math.ceil(mv/10)*10);qm.value=mv}
+  if(document.activeElement!==qr){qr.max=Math.max(10,Math.ceil(st.rates[1]));qr.value=st.rates[1]}
+  [qm,qr].forEach(e=>e.style.setProperty('--p',(100*(e.value-e.min)/(e.max-e.min))+'%'));
+  $('qmWho').textContent=st.people.length>1?'（'+(q.p.name||'名前なし')+'）':'';
+  $('qmVal').textContent=man(q.pl.monthly);
+  $('qrVal').textContent='年'+st.rates[1]+'%';
+}
+function miles(){
+  const p0=who()[0],out=[];
+  [1e6,5e6,1e7,2e7,3e7,5e7,1e8,2e8,3e8,5e8].forEach(th=>{if(R.mid[0]>=th)return;const j=R.mid.findIndex((v,i)=>i>0&&v>=th);if(j>0)out.push([j,man(th)])});
+  const d=R.mid.findIndex((v,i)=>i>0&&R.pri[i]>1&&v>=R.pri[i]*2);if(d>0)out.push([d,'元本の2倍']);
+  out.sort((x,y)=>x[0]-y[0]);
+  $('miles').innerHTML=out.slice(-7).map(o=>'<button class="mile'+(o[0]===sel?' on':'')+'" data-mile="'+o[0]+'"><small>'+R.years[o[0]]+'年・'+(R.years[o[0]]-p0.birthYear)+'歳</small><b>'+o[1]+'</b></button>').join('');
 }
 function readout(){
   const yv=R.years[sel],ages=who().map(p=>(p.name||'（名前なし）')+' '+(yv-p.birthYear)+'歳').join('・');
   $('sumHead').textContent=yv+'年の終わり（'+ages+'）'+(view==='all'&&st.people.length>1?'｜家族合計':'')+(st.real?'｜今の価値で':'');
-  const f=fmt(R.mid[sel]);$('sumBig').innerHTML='<small>約</small> '+f[0]+'<small>'+f[1]+'</small>';
+  roll(R.mid[sel]);plant(R.mid[sel]);
   $('sumSub').innerHTML='低めなら <b>'+man(R.lo[sel])+'</b>、高めなら <b>'+man(R.hi[sel])+'</b>';
   const pri=R.pri[sel],gain=R.mid[sel]-pri;
   let h='<div class="tile"><span>積み立てた元本</span><b>'+man(pri)+'</b></div>'+
-    '<div class="tile"><span>増えた分（ふつう）</span><b>'+(gain>=0?'+':'')+man(gain)+'</b>'+(pri>1?'<small>元本の'+(R.mid[sel]/pri).toFixed(2)+'倍</small>':'')+'</div>';
+    '<div class="tile"><span>増えた分（ふつう）</span><b style="color:var(--leaf)">'+(gain>=0?'+':'')+man(gain)+'</b>'+(pri>1?'<small>元本の'+(R.mid[sel]/pri).toFixed(2)+'倍</small>':'')+'</div>';
   if(R.out[sel]>0.5)h+='<div class="tile"><span>この年に使う金額</span><b>'+man(R.out[sel])+'</b><small>月あたり約'+man(R.out[sel]/12)+'</small></div>';
   else{let mo=0;who().forEach(p=>p.plans.forEach(pl=>{if(yv>=pl.from&&yv<=pl.to)mo+=pl.monthly+pl.bonusYearly/12}));h+='<div class="tile"><span>この年の積立</span><b>'+man(mo*12)+'</b><small>月あたり約'+man(mo)+'</small></div>'}
   if(R.over[sel]>0.5)h+='<div class="tile warnt"><span>NISAの枠を超える分</span><b>'+man(R.over[sel])+'</b><small>課税口座になる分</small></div>';
   else h+='<div class="tile"><span>低め〜高めの幅</span><b>'+man(R.hi[sel]-R.lo[sel])+'</b><small>年'+st.rates[0]+'%〜'+st.rates[2]+'%</small></div>';
   $('tiles').innerHTML=h;
   document.querySelectorAll('#tbody tr').forEach(tr=>tr.classList.toggle('on',+tr.dataset.j===sel));
+  document.querySelectorAll('#miles .mile').forEach(b=>b.classList.toggle('on',+b.dataset.mile===sel));
 }
 function table(){
   const ps=who(),out=R.out.some(v=>v>0.5);
@@ -482,11 +615,15 @@ function renderViews(){
   $('views').innerHTML=st.people.length<2?'':[['all','家族合計']].concat(st.people.map(p=>[p.id,p.name||'（名前なし）'])).map(v=>'<button class="pill'+(v[0]===view?' on':'')+'" data-v="'+esc(v[0])+'">'+esc(v[1])+'</button>').join('');
   $('realBtn').classList.toggle('on',st.real);$('realBtn').setAttribute('aria-checked',st.real);
 }
-function update(){compute();renderViews();renderRange();draw();table();readout();messages()}
+function update(){compute();renderViews();renderRange();draw();table();miles();readout();syncQuick();messages()}
 function all(){renderForm();update()}
 
 document.addEventListener('input',e=>{
-  const t=e.target,p=t.dataset.p;if(!p)return;
+  const t=e.target,p=t.dataset.p;
+  if(t.dataset.q){const v=parseFloat(t.value)||0;
+    if(t.dataset.q==='m')qPlan().pl.monthly=Math.round(v*10000);else st.rates=[Math.max(0,v-2),v,v+2];
+    save();update();return}
+  if(!p)return;
   const k=t.dataset.t;
   setP(p,k==='bool'?t.checked:k==='str'?t.value.slice(0,20):k==='man'?Math.round(parseN(t.value)*10000):k==='int'?Math.round(parseN(t.value)):parseN(t.value));
   save();sel=null;
@@ -495,11 +632,12 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='rf'||t.id==='rt'){range={mode:'custom',from:+$('rf').value,to:+$('rt').value};if(range.to<=range.from)range.to=range.from+1;update()}
-  else if(t.classList.contains('name'))renderForm();
+  else if(t.dataset.q||t.classList.contains('name'))renderForm();
 });
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-act],[data-v],[data-range],[data-go],#tbody tr');if(!t)return;
-  if(t.dataset.go){document.body.dataset.t=t.dataset.go;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b===t));scrollTo(0,0);draw();return}
+  const t=e.target.closest('[data-act],[data-v],[data-range],[data-go],[data-mile],#tbody tr');if(!t)return;
+  if(t.dataset.mile){sel=+t.dataset.mile;if(sel<win.a||sel>win.b){range={mode:'all',from:0,to:0};update()}else{draw();readout()}return}
+  if(t.dataset.go){document.body.dataset.t=t.dataset.go;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b===t));scrollTo(0,0);shown=null;draw();reveal();return}
   if(t.dataset.v){view=t.dataset.v;update();return}
   if(t.dataset.range){range={mode:t.dataset.range,from:0,to:0};update();return}
   if(t.tagName==='TR'){sel=+t.dataset.j;draw();readout();return}
@@ -539,7 +677,8 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(draw,80)});
   if(!o){alert('このリンクは読み込めませんでした。');return}
   if(confirm('送られてきた内容（'+o.people.length+'人分）を取り込みますか？今この端末にある内容は置き換わります。')){st=o;save()}})();
 document.querySelector('#tabs button').classList.add('on');
-all();
+function reveal(){const c=$('chart');c.classList.remove('reveal');void c.getBoundingClientRect();c.classList.add('reveal')}
+all();reveal();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
