@@ -4,71 +4,196 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sprout</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sprout">
-<meta name="theme-color" content="#2f8f5b">
+<meta name="theme-color" content="#143326">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="manifest" href="manifest.json">
 <style>
-:root{--bg:#f4f7f1;--card:#fff;--ink:#1d2a22;--dim:#66756b;--line:#dbe4dc;--green:#2f8f5b;--band:#2f8f5b2e;--amber:#c97e1c;--amber-bg:#fdf3e1;--field:#f1f5f0;--red:#c2473d}
-@media(prefers-color-scheme:dark){:root{--bg:#121a15;--card:#1b2620;--ink:#e6efe8;--dim:#93a399;--line:#2c3a32;--green:#5fc48d;--band:#5fc48d33;--amber:#e8a94d;--amber-bg:#33290f;--field:#24312a;--red:#ef7b70}}
+/* iPhone：下のタブで「見通し・入力・目標・設定」を切り替える1列の画面。
+   MacBook（幅960px以上）：左に入力、右に見通し（大きなグラフと年ごとの表）を並べる2列の画面。 */
+:root{
+  --bg:#eef0e8;--card:#fbfcf8;--ink:#15221b;--dim:#637268;--faint:#93a096;--line:#dde3d8;--field:#f0f3ec;
+  --forest:#143326;--forest2:#1f4d3a;--leaf:#2f9461;--lime:#b6e06a;--gold:#f2d27a;
+  --band:#2f946126;--amber:#b9741a;--amber-bg:#fbf1dc;--red:#c2473d;
+  --num:ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",-apple-system,system-ui,sans-serif;
+  --shadow:0 1px 2px #1522180d,0 8px 24px #15221812;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0c1410;--card:#152019;--ink:#e7efe9;--dim:#94a69a;--faint:#6d7f73;--line:#25342b;--field:#1c2a22;
+  --leaf:#5fc48d;--band:#5fc48d2b;--amber:#e8a94d;--amber-bg:#2e2510;--red:#ef7b70;--shadow:0 1px 2px #0006;
+}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
-  padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 28px) max(16px,env(safe-area-inset-left,0px));-webkit-tap-highlight-color:transparent}
-.app{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
-header{display:flex;align-items:center;gap:8px}
-h1{font-size:20px;margin:0;flex:1;letter-spacing:.02em}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-.big{font-size:32px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
-.sub{color:var(--dim);font-size:13px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
-.chip,button{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer}
-.chip.on{background:var(--green);border-color:var(--green);color:#fff}
-@media(prefers-color-scheme:dark){.chip.on{color:#0c1410}}
-button.txt{background:none;border:none;color:var(--green);padding:6px 2px;border-radius:6px;text-align:left}
-button.x{padding:2px 9px;color:var(--dim)}
-svg{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:4px}
-.legend i{display:inline-block;width:18px;height:0;border-top:3px solid var(--green);vertical-align:middle;margin-right:4px}
-.legend i.b{border-top:8px solid var(--band)}.legend i.p{border-top:2px dashed var(--dim)}.legend i.o{border-top:4px solid var(--amber)}
-.read{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px;margin-top:8px;font-variant-numeric:tabular-nums}
-.read b{font-weight:600}.read .k{color:var(--dim)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+.app{max-width:620px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 92px) max(16px,env(safe-area-inset-left,0px))}
+.side,.main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.side>*,.main>*,[data-tab]>*{flex:none}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.brand .logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(150deg,var(--forest2),var(--forest));display:grid;place-items:center;box-shadow:var(--shadow)}
+.brand b{font:700 20px/1 var(--num);letter-spacing:.01em}
+.brand small{display:block;color:var(--dim);font-size:11.5px;line-height:1.3;margin-top:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+.card>h2{font-size:13px;letter-spacing:.06em;color:var(--dim);font-weight:600;margin:0 0 10px}
+h2.page{font-size:22px;margin:2px 0 0;font-weight:700}
+
+/* 見通しの見出し */
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:20px 20px 18px;color:#f1f7f2;background:radial-gradient(120% 140% at 100% 0%,#2c6a4d 0%,var(--forest2) 38%,var(--forest) 100%);box-shadow:0 10px 30px #14332640}
+.hero::after{content:"";position:absolute;right:-50px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#b6e06a40,#b6e06a00 70%);pointer-events:none}
+.hero .head{font-size:13px;color:#cfe3d6;position:relative;z-index:1}
+.hero .big{font:700 44px/1.15 var(--num);letter-spacing:-.01em;margin:6px 0 4px;font-variant-numeric:tabular-nums;position:relative;z-index:1}
+.hero .big small{font-size:.45em;font-weight:600;margin-left:3px;color:#dcebe0}
+.hero .sub{font-size:13px;color:#cfe3d6;position:relative;z-index:1}
+.hero .sub b{color:#fff;font-weight:600}
+.hero .ctl{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center;position:relative;z-index:1}
+.pill{border:1px solid #ffffff2e;background:#ffffff14;color:#eaf4ec;border-radius:99px;padding:5px 12px;font-size:13px}
+.pill.on{background:var(--lime);border-color:var(--lime);color:#17300f;font-weight:600}
+.sw{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12.5px;color:#dcebe0;background:none;border:none;padding:4px 0}
+.sw i{width:36px;height:21px;border-radius:99px;background:#ffffff30;position:relative;transition:background .2s}
+.sw i::after{content:"";position:absolute;left:2px;top:2px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw.on i{background:var(--lime)}.sw.on i::after{transform:translateX(15px)}
+
+/* グラフ */
+.range{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.seg{border:1px solid var(--line);background:var(--field);border-radius:99px;padding:4px 11px;font-size:12.5px;color:var(--dim)}
+.seg.on{background:var(--ink);border-color:var(--ink);color:var(--card);font-weight:600}
+.range .custom{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--dim)}
+.range select{font-size:13px;padding:4px 6px;border-radius:8px}
+svg#chart{display:block;width:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid var(--leaf);vertical-align:middle;margin-right:5px;border-radius:2px}
+.legend i.b{border-top:9px solid var(--band)}.legend i.p{border-top:2px dashed var(--faint)}.legend i.o{border-top:4px solid var(--amber)}.legend i.g{border-top:2px dashed var(--amber)}
+
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
+.tile span{display:block;font-size:12px;color:var(--dim)}
+.tile b{display:block;font:700 20px/1.3 var(--num);font-variant-numeric:tabular-nums}
+.tile small{color:var(--dim);font-size:11.5px}
+.tile.warnt{background:var(--amber-bg);border-color:transparent}
+
 .note{font-size:12.5px;color:var(--dim);margin:8px 0 0}
-.warn{background:var(--amber-bg);border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}
-.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
-.row label{color:var(--dim);font-size:13px}
-input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:7px 8px;min-width:0;max-width:100%}
-input.n{width:5.2em;text-align:right}input.y{width:4.6em;text-align:right}input.s{width:3.6em;text-align:right}input.name{flex:1;font-weight:600}
-input[type=checkbox]{width:20px;height:20px}
-.plan{border:1px dashed var(--line);border-radius:12px;padding:6px 10px;margin:6px 0}
-.sec{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
-.sec h3{font-size:13px;margin:0 0 2px;color:var(--dim);font-weight:600}
-details>summary{cursor:pointer;font-weight:600;list-style:none}
-details>summary::-webkit-details-marker{display:none}
-details>summary::after{content:"＋";float:right;color:var(--dim)}
-details[open]>summary::after{content:"−"}
-.foot{font-size:12px;color:var(--dim);margin:0}
+.warn{background:var(--amber-bg);border-radius:14px;padding:10px 12px;font-size:13px}
+.ok{background:var(--field);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--dim)}
+#msgs{display:flex;flex-direction:column;gap:8px}
+#msgs:empty{display:none}
+
+/* 年ごとの表 */
+.tblwrap{max-height:340px;overflow:auto;border-radius:12px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:right;white-space:nowrap}
+th{position:sticky;top:0;background:var(--field);color:var(--dim);font-weight:600;font-size:12px;z-index:1}
+td:first-child,th:first-child{text-align:left}
+tbody tr{border-top:1px solid var(--line);cursor:pointer}
+tbody tr.on{background:var(--band)}
+td.m{font-weight:700}
+td.age{color:var(--dim);text-align:left}
+
+/* 入力 */
+.who{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.row>label{color:var(--dim);font-size:13px}
+.row>label.l{flex:1;min-width:7em}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:11px;padding:8px 10px;min-width:0;max-width:100%}
+input:focus,select:focus{outline:2px solid var(--leaf);outline-offset:1px}
+.f{display:inline-flex;align-items:center;background:var(--field);border:1px solid var(--line);border-radius:11px;padding-right:10px}
+.f:focus-within{outline:2px solid var(--leaf);outline-offset:1px}
+.f input{border:none;background:none;outline:none;text-align:right;padding-right:4px;font-family:var(--num);font-weight:600}
+.f i{font-style:normal;color:var(--dim);font-size:13px}
+input.n{width:5em}input.y{width:4.2em}input.s{width:3.2em}
+input.name{flex:1;font-weight:700;font-size:17px;background:none;border-color:transparent;padding-left:4px}
+input.name:focus{background:var(--field)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--leaf)}
+.plan{background:var(--field);border-radius:14px;padding:4px 12px;margin:8px 0}
+.plan .f{background:var(--card)}
+.plan .row{flex-wrap:nowrap}.plan .row>label.l{min-width:0}.plan input.n{width:4em}.plan input.y{width:3.6em}
+.step{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px;line-height:1;display:grid;place-items:center;padding:0}
+.sec{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.sec h3{font-size:12px;letter-spacing:.06em;margin:0 0 2px;color:var(--dim);font-weight:600}
+.btn{border:1px solid var(--line);background:var(--field);border-radius:99px;padding:7px 14px}
+.txt{background:none;border:none;color:var(--leaf);padding:6px 2px;font-weight:600;text-align:left}
+.x{border:none;background:none;color:var(--faint);font-size:20px;line-height:1;padding:4px 8px}
+.add{border:1.5px dashed var(--line);background:none;border-radius:18px;padding:14px;color:var(--leaf);font-weight:600;width:100%}
+.two{display:inline-flex;background:var(--field);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px}
+.two button{border:none;background:none;border-radius:8px;padding:5px 10px;font-size:13px;color:var(--dim)}
+.two button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px #0002}
+.goalout b{font:700 22px/1.3 var(--num)}
+.foot{font-size:11.5px;color:var(--faint);margin:0;line-height:1.7}
+
+/* iPhone：下のタブ */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:2px;padding:6px 10px calc(env(safe-area-inset-bottom,0px) + 6px);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+.tabs button{flex:1;max-width:120px;border:none;background:none;border-radius:12px;padding:5px 0 3px;font-size:10.5px;color:var(--faint);display:flex;flex-direction:column;align-items:center;gap:1px}
+.tabs svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on{color:var(--leaf);font-weight:700}
+@media(max-width:959px){
+  [data-tab]{display:none!important}
+  body[data-t=view] [data-tab~=view],body[data-t=input] [data-tab~=input],body[data-t=goal] [data-tab~=goal],body[data-t=set] [data-tab~=set]{display:flex!important;flex-direction:column;gap:14px}
+  .desk{display:none!important}
+}
+/* MacBook：2列 */
+@media(min-width:960px){
+  .tabs,.page{display:none}
+  .app{max-width:1440px;height:100vh;padding:0;display:grid;grid-template-columns:minmax(380px,440px) minmax(0,1fr)}
+  .side{overflow-y:auto;padding:26px 22px 40px 28px;border-right:1px solid var(--line);gap:16px}
+  .main{overflow-y:auto;padding:26px 34px 48px 30px;gap:18px}
+  [data-tab]{display:flex;flex-direction:column;gap:16px}
+  .hero{padding:28px 30px 24px}
+  .hero .big{font-size:64px}
+  .hero .head,.hero .sub{font-size:14.5px}
+  .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .tile b{font-size:24px}
+  .tblwrap{max-height:420px}
+  table{font-size:14px}
+  .card{padding:20px}
+}
 </style>
+<body data-t="view">
 <div class="app">
-  <header><h1>🌱 Sprout</h1><button class="chip" id="realBtn"></button></header>
-  <section class="card">
-    <div class="sub" id="sumHead"></div>
-    <div class="big" id="sumBig"></div>
-    <div class="sub" id="sumSub"></div>
-    <div class="chips" id="views"></div>
-    <svg id="chart" viewBox="0 0 360 210" role="img" aria-label="資産の見通しグラフ"></svg>
-    <div class="legend"><span><i></i>ふつう</span><span><i class="b"></i>低め〜高め</span><span><i class="p"></i>積み立てた元本</span><span id="legOver" hidden><i class="o"></i>NISAの枠を超える年</span></div>
-    <div class="read" id="read"></div>
+  <aside class="side">
+    <div>
+      <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M12 21v-9" stroke="#b6e06a" stroke-width="2" stroke-linecap="round"/><path d="M12 14c0-4-2.6-6.5-7-6.5 0 4.2 2.6 6.5 7 6.5z" fill="#5fc48d"/><path d="M12 11.5c0-4.5 3-7.5 8-7.5 0 5-3 7.5-8 7.5z" fill="#b6e06a"/></svg></span><div><b>Sprout</b><small>家族の資産づくりの見通し</small></div></div>
+    </div>
+    <div data-tab="input">
+      <h2 class="page">入力</h2>
+      <div id="form" style="display:flex;flex-direction:column;gap:14px"></div>
+      <button class="add" id="addPerson">＋ 家族を追加する</button>
+    </div>
+    <div data-tab="goal">
+      <h2 class="page">目標から計算</h2>
+      <section class="card"><h2 class="desk">目標から計算</h2><div id="goal"></div></section>
+    </div>
+    <div data-tab="set">
+      <h2 class="page">設定</h2>
+      <section class="card"><h2 class="desk">設定・データ</h2><div id="settings"></div></section>
+      <p class="foot">Sprout は自分と家族のための試算の道具で、投資の勧誘や助言ではありません。税金・手数料は計算に入れていません。結果は将来の成果を約束するものではありません。入力した内容はこの端末の中だけに保存されます。</p>
+    </div>
+  </aside>
+  <main class="main" data-tab="view">
+    <section class="hero">
+      <div class="head" id="sumHead"></div>
+      <div class="big" id="sumBig"></div>
+      <div class="sub" id="sumSub"></div>
+      <div class="ctl"><span id="views" style="display:contents"></span><button class="sw" id="realBtn" role="switch"><i></i>今の価値で見る</button></div>
+    </section>
+    <section class="card">
+      <div class="range" id="range"></div>
+      <svg id="chart" role="img" aria-label="資産の見通しグラフ"></svg>
+      <div class="legend"><span><i></i>ふつう</span><span><i class="b"></i>低め〜高め</span><span><i class="p"></i>積み立てた元本</span><span id="legGoal" hidden><i class="g"></i>目標</span><span id="legOver" hidden><i class="o"></i>NISAの枠を超える年</span></div>
+      <p class="note">毎年同じ割合で増えたとした場合の見通しです。実際は減る年もあります。グラフをなぞると、その年の金額が見られます。</p>
+    </section>
+    <div class="tiles" id="tiles"></div>
     <div id="msgs"></div>
-    <p class="note">これは毎年同じ割合で増えたとした場合の見通しです。実際は減る年もあります。グラフをなぞると、その年の金額が見られます。</p>
-  </section>
-  <div id="form"></div>
-  <button class="txt" id="addPerson">＋ 家族を追加する</button>
-  <details class="card"><summary>目標から計算</summary><div id="goal"></div></details>
-  <details class="card"><summary>設定・データ</summary><div id="settings"></div></details>
-  <p class="foot">Sprout は自分と家族のための試算の道具で、投資の勧誘や助言ではありません。税金・手数料は計算に入れていません。結果は将来の成果を約束するものではありません。入力した内容はこの端末の中だけに保存されます。</p>
+    <section class="card"><h2>年ごとの見通し</h2><div class="tblwrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></section>
+  </main>
 </div>
+<nav class="tabs" id="tabs">
+  <button data-go="view"><svg viewBox="0 0 24 24"><path d="M4 19h16M5 15l4-5 4 3 6-8"/></svg>見通し</button>
+  <button data-go="input"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.6-3.6 3.4-5.5 7-5.5s6.400 1.900 7 5.500"/></svg>入力</button>
+  <button data-go="goal"><svg viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-2.500 3.500L17 12H6"/></svg>目標</button>
+  <button data-go="set"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="2" fill="var(--card)"/><circle cx="15" cy="12" r="2" fill="var(--card)"/><circle cx="8" cy="17" r="2" fill="var(--card)"/></svg>設定</button>
+</nav>
 <script>
 //<calc> ここから計算（DOMに触れない）
 const LIMITS={annual:3600000,life:18000000};
@@ -161,6 +286,7 @@ const KEY='sprout',D=new Date(),NOW={y:D.getFullYear(),m:D.getMonth()+1};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,8);
+const AV=['#2f9461','#c9792b','#4a7fc0','#a45fb3','#c2566a','#5a9aa0','#8a8f3a','#7a6cc4'];
 const newPerson=(name,by)=>({id:uid(),name:name,birthYear:by,initial:0,nisaUsed:0,plans:[{from:NOW.y,to:NOW.y+19,monthly:30000,bonusYearly:0}],lumps:[],withdraw:{on:false,fromAge:65,toAge:95,mode:'fixed',monthly:100000,ratePct:4}});
 const sample=()=>({version:1,rates:[2,4,6],inflation:2,real:false,limits:{annual:3600000,life:18000000},people:[newPerson('わたし',1990)],goal:{amount:0,year:NOW.y+20}});
 
@@ -190,48 +316,51 @@ let st=null;
 try{st=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 if(!st)st=sample();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-let view='all',sel=null,more={},R=null;
+let view='all',sel=null,more={},R=null,range={mode:'all',from:0,to:0},win={a:0,b:1};
+const wide=()=>matchMedia('(min-width:960px)').matches;
 
-const man=v=>{const m=v/10000;if(Math.abs(m)>=10000)return (m/10000).toFixed(2).replace(/\.?0+$/,'')+'億円';return (Math.abs(m)<100?Math.round(m*10)/10:Math.round(m)).toLocaleString('ja-JP')+'万円'};
+const fmt=v=>{const m=v/10000;if(Math.abs(m)>=10000)return [(m/10000).toFixed(2).replace(/\.?0+$/,''),'億円'];return [(Math.abs(m)<100?Math.round(m*10)/10:Math.round(m)).toLocaleString('ja-JP'),'万円']};
+const man=v=>fmt(v).join('');
 const manIn=v=>String(Math.round(v/100)/100);
 const getP=path=>path.split('.').reduce((o,k)=>o[k],st);
 function setP(path,v){const ks=path.split('.'),last=ks.pop();ks.reduce((o,k)=>o[k],st)[last]=v}
 const parseN=s=>{const v=parseFloat(String(s).replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[,，\s]/g,''));return isFinite(v)&&v>=0?v:0};
-const inp=(path,t,cls)=>{const v=getP(path);return '<input class="'+cls+'" data-p="'+path+'" data-t="'+t+'" inputmode="'+(t==='int'?'numeric':'decimal')+'" value="'+(t==='man'?manIn(v):v)+'">'};
+// 単位つきの入力欄
+const inp=(path,t,cls,unit)=>{const v=getP(path);return '<span class="f"><input class="'+cls+'" data-p="'+path+'" data-t="'+t+'" inputmode="'+(t==='int'?'numeric':'decimal')+'" value="'+(t==='man'?manIn(v):v)+'"><i>'+unit+'</i></span>'};
 
 function renderForm(){
   $('form').innerHTML=st.people.map((p,i)=>{
     const b='people.'+i,w=p.withdraw,m=!!more[p.id];
-    return '<section class="card" style="margin-bottom:12px"><div class="row"><input class="name" data-p="'+b+'.name" data-t="str" value="'+esc(p.name)+'" placeholder="名前" aria-label="名前">'+
+    return '<section class="card"><div class="who"><span class="av" style="background:'+AV[i%AV.length]+'">'+esc((p.name||'？').slice(0,1))+'</span><input class="name" data-p="'+b+'.name" data-t="str" value="'+esc(p.name)+'" placeholder="名前" aria-label="名前">'+
       (st.people.length>1?'<button class="x" data-act="delPerson" data-i="'+i+'" aria-label="この人を消す">×</button>':'')+'</div>'+
-    '<div class="row"><label>生まれた年</label>'+inp(b+'.birthYear','int','y')+'<label>年</label></div>'+
-    '<div class="row"><label>今ある金額</label>'+inp(b+'.initial','man','n')+'<label>万円</label></div>'+
+    '<div class="row"><label class="l">生まれた年</label>'+inp(b+'.birthYear','int','y','年')+'</div>'+
+    '<div class="row"><label class="l">今ある金額</label>'+inp(b+'.initial','man','n','万円')+'</div>'+
     '<div class="sec"><h3>つみたて</h3>'+p.plans.map((pl,j)=>{const q=b+'.plans.'+j;
-      return '<div class="plan"><div class="row">'+inp(q+'.from','int','y')+'<label>年〜</label>'+inp(q+'.to','int','y')+'<label>年</label>'+
+      return '<div class="plan"><div class="row">'+inp(q+'.from','int','y','年')+'<label>から</label>'+inp(q+'.to','int','y','年')+'<label>まで</label>'+
         (p.plans.length>1?'<span style="flex:1"></span><button class="x" data-act="delPlan" data-i="'+i+'" data-j="'+j+'" aria-label="この行を消す">×</button>':'')+'</div>'+
-        '<div class="row"><label>毎月</label>'+inp(q+'.monthly','man','n')+'<label>万円</label></div>'+
-        (m?'<div class="row"><label>ボーナスで足す分　年に</label>'+inp(q+'.bonusYearly','man','n')+'<label>万円</label></div>':'')+'</div>'}).join('')+
+        '<div class="row"><label class="l">毎月</label><button class="step" data-act="step" data-p="'+q+'.monthly" data-d="-5000" aria-label="5千円減らす">−</button>'+inp(q+'.monthly','man','n','万円')+'<button class="step" data-act="step" data-p="'+q+'.monthly" data-d="5000" aria-label="5千円増やす">＋</button></div>'+
+        (m?'<div class="row"><label class="l">ボーナスで足す分（1年で）</label>'+inp(q+'.bonusYearly','man','n','万円')+'</div>':'')+'</div>'}).join('')+
       '<button class="txt" data-act="addPlan" data-i="'+i+'">＋ 途中で金額を変える</button></div>'+
     (m?
     '<div class="sec"><h3>まとまった引き出し（教育費など）</h3>'+p.lumps.map((l,j)=>{const q=b+'.lumps.'+j;
-      return '<div class="row">'+inp(q+'.year','int','y')+'<label>年に</label>'+inp(q+'.amount','man','n')+'<label>万円</label><button class="x" data-act="delLump" data-i="'+i+'" data-j="'+j+'" aria-label="この行を消す">×</button></div>'}).join('')+
+      return '<div class="row">'+inp(q+'.year','int','y','年')+'<label>に</label>'+inp(q+'.amount','man','n','万円')+'<span style="flex:1"></span><button class="x" data-act="delLump" data-i="'+i+'" data-j="'+j+'" aria-label="この行を消す">×</button></div>'}).join('')+
       '<button class="txt" data-act="addLump" data-i="'+i+'">＋ 引き出しを足す</button></div>'+
-    '<div class="sec"><h3>使い始める</h3><div class="row"><input type="checkbox" id="w'+i+'" data-p="'+b+'.withdraw.on" data-t="bool" data-r="1"'+(w.on?' checked':'')+'><label for="w'+i+'">決めた年齢から少しずつ使う</label></div>'+
-      (w.on?'<div class="row">'+inp(b+'.withdraw.fromAge','int','s')+'<label>歳から</label>'+inp(b+'.withdraw.toAge','int','s')+'<label>歳まで</label></div>'+
-        '<div class="row"><select data-p="'+b+'.withdraw.mode" data-t="str" data-r="1"><option value="fixed"'+(w.mode==='fixed'?' selected':'')+'>毎月決まった金額</option><option value="rate"'+(w.mode==='rate'?' selected':'')+'>残っている金額の決まった割合</option></select></div>'+
-        (w.mode==='fixed'?'<div class="row"><label>毎月</label>'+inp(b+'.withdraw.monthly','man','n')+'<label>万円</label></div>'
-          :'<div class="row"><label>1年に残りの</label>'+inp(b+'.withdraw.ratePct','num','s')+'<label>%</label></div>'):'')+'</div>'+
-    '<div class="sec"><h3>NISA</h3><div class="row"><label>今ある金額のうち、NISAで買った分の元本</label>'+inp(b+'.nisaUsed','man','n')+'<label>万円</label></div></div>':'')+
+    '<div class="sec"><h3>使い始める</h3><div class="row"><input type="checkbox" id="w'+i+'" data-p="'+b+'.withdraw.on" data-t="bool" data-r="1"'+(w.on?' checked':'')+'><label for="w'+i+'" style="color:var(--ink);font-size:14px">決めた年齢から少しずつ使う</label></div>'+
+      (w.on?'<div class="row">'+inp(b+'.withdraw.fromAge','int','s','歳')+'<label>から</label>'+inp(b+'.withdraw.toAge','int','s','歳')+'<label>まで</label></div>'+
+        '<div class="row"><span class="two"><button data-act="mode" data-i="'+i+'" data-m="fixed" class="'+(w.mode==='fixed'?'on':'')+'">毎月決まった金額</button><button data-act="mode" data-i="'+i+'" data-m="rate" class="'+(w.mode==='rate'?'on':'')+'">残りの決まった割合</button></span></div>'+
+        (w.mode==='fixed'?'<div class="row"><label class="l">毎月</label>'+inp(b+'.withdraw.monthly','man','n','万円')+'</div>'
+          :'<div class="row"><label class="l">1年に、残っている金額の</label>'+inp(b+'.withdraw.ratePct','num','s','%')+'</div>'):'')+'</div>'+
+    '<div class="sec"><h3>NISA</h3><div class="row"><label class="l">今ある金額のうち、NISAで買った分の元本</label>'+inp(b+'.nisaUsed','man','n','万円')+'</div></div>':'')+
     '<button class="txt" data-act="more" data-i="'+i+'">'+(m?'くわしい設定をたたむ':'くわしく設定する（ボーナス・引き出し・使い始める）')+'</button></section>';
   }).join('');
-  $('goal').innerHTML='<div class="row">'+inp('goal.year','int','y')+'<label>年の終わりに、家族合計で</label></div><div class="row">'+inp('goal.amount','man','n')+'<label>万円にしたい</label></div><div id="goalOut"></div>';
-  $('settings').innerHTML='<div class="sec"><h3>増え方の見込み（1年あたり）</h3>'+
-    '<div class="row"><label>低め</label>'+inp('rates.0','num','s')+'<label>%</label><label>ふつう</label>'+inp('rates.1','num','s')+'<label>%</label><label>高め</label>'+inp('rates.2','num','s')+'<label>%</label></div>'+
+  $('goal').innerHTML='<div class="row">'+inp('goal.year','int','y','年')+'<label>の終わりに、家族合計で</label></div><div class="row">'+inp('goal.amount','man','n','万円')+'<label>にしたい</label></div><div id="goalOut" class="goalout"></div>';
+  $('settings').innerHTML='<div><h3 style="font-size:12px;letter-spacing:.06em;margin:0;color:var(--dim)">増え方の見込み（1年あたり）</h3>'+
+    '<div class="row"><label>低め</label>'+inp('rates.0','num','s','%')+'<label>ふつう</label>'+inp('rates.1','num','s','%')+'<label>高め</label>'+inp('rates.2','num','s','%')+'</div>'+
     '<p class="note">低め＝あまり増えなかった場合、ふつう＝長い目で見た目安、高め＝うまくいった場合。どれになるかは誰にも分かりません。</p></div>'+
-    '<div class="sec"><h3>物の値段の上がり方（1年あたり）</h3><div class="row">'+inp('inflation','num','s')+'<label>%　「今の価値で見る」で使います</label></div></div>'+
-    '<div class="sec"><h3>NISAの枠（1人あたり）</h3><div class="row"><label>1年</label>'+inp('limits.annual','man','n')+'<label>万円</label><label>一生</label>'+inp('limits.life','man','n')+'<label>万円</label></div>'+
+    '<div class="sec"><h3>物の値段の上がり方（1年あたり）</h3><div class="row">'+inp('inflation','num','s','%')+'<label>「今の価値で見る」で使います</label></div></div>'+
+    '<div class="sec"><h3>NISAの枠（1人あたり）</h3><div class="row"><label>1年</label>'+inp('limits.annual','man','n','万円')+'<label>一生</label>'+inp('limits.life','man','n','万円')+'</div>'+
     '<p class="note">18歳になる年から数えます。月10万円を超える分は成長投資枠（一生で1,200万円まで）を使います。売って空いた枠が翌年に戻る分は計算していません。</p></div>'+
-    '<div class="sec"><h3>データ</h3><div class="row"><button data-act="share">家族に送るリンクを作る</button></div><div class="row"><button data-act="export">ファイルに書き出す</button><button data-act="import">ファイルから読み込む</button></div><div class="row"><button data-act="reset" style="color:var(--red)">最初の状態に戻す</button></div>'+
+    '<div class="sec"><h3>データ</h3><div class="row"><button class="btn" data-act="share">家族に送るリンクを作る</button></div><div class="row"><button class="btn" data-act="export">ファイルに書き出す</button><button class="btn" data-act="import">ファイルから読み込む</button></div><div class="row"><button class="btn" data-act="reset" style="color:var(--red)">最初の状態に戻す</button></div>'+
     '<p class="note" id="testOut"></p></div>';
   const bad=selfTest();$('testOut').textContent=bad.length?'計算の確認で問題が見つかりました: '+bad.join(' / '):'計算の確認: 問題なし';
 }
@@ -242,64 +371,118 @@ function compute(){
   const n=sims[0].years.length,df=st.real?deflators(n,NOW,st.inflation):null;
   const idx=st.people.findIndex(p=>p.id===view);
   const pick=(s,k)=>(idx<0?s.total:s.people[idx])[k].map((v,j)=>df?v/df[j]:v);
-  R={sims:sims,years:sims[0].years,lo:pick(sims[0],'yBal'),mid:pick(sims[1],'yBal'),hi:pick(sims[2],'yBal'),pri:pick(sims[1],'yPri'),out:pick(sims[1],'yOut'),over:pick(sims[1],'yOver')};
-  if(sel==null||sel>=n){let e=NOW.y;st.people.forEach(p=>p.plans.forEach(pl=>{if(pl.monthly>0||pl.bonusYearly>0)e=Math.max(e,pl.to)}));sel=Math.max(1,Math.min(n-1,e-NOW.y+1))}
+  R={sims:sims,df:df,years:sims[0].years,lo:pick(sims[0],'yBal'),mid:pick(sims[1],'yBal'),hi:pick(sims[2],'yBal'),pri:pick(sims[1],'yPri'),out:pick(sims[1],'yOut'),over:pick(sims[1],'yOver')};
+  // 表示する期間
+  let a=0,b=n-1;
+  if(/^n\d+$/.test(range.mode))b=Math.min(n-1,+range.mode.slice(1));
+  else if(range.mode==='custom'){a=Math.max(0,Math.min(n-2,range.from-NOW.y+1));if(range.from<=NOW.y)a=0;b=Math.max(a+1,Math.min(n-1,range.to-NOW.y+1))}
+  if(b>=n-1&&a===0&&range.mode!=='all')range.mode='all';
+  win={a:a,b:b};
+  if(sel==null){let e=NOW.y;st.people.forEach(p=>p.plans.forEach(pl=>{if(pl.monthly>0||pl.bonusYearly>0)e=Math.max(e,pl.to)}));sel=e-NOW.y+1}
+  sel=Math.max(Math.max(a,1),Math.min(b,sel));
 }
-const X0=46,X1=352,Y0=10,Y1=184;
+const who=()=>view==='all'?st.people:st.people.filter(p=>p.id===view);
+const yl=j=>j===0?'今':R.years[j]+'年';
+function renderRange(){
+  const n=R.years.length,opts=[['all','全期間']];
+  [10,20,30,40].forEach(k=>{if(n-1>k)opts.push(['n'+k,k+'年後まで'])});
+  const ys=R.years.map((y,j)=>j===0?NOW.y:y),fromY=win.a===0?NOW.y:R.years[win.a],toY=R.years[win.b];
+  const sel1=(id,cur,list)=>'<select id="'+id+'" aria-label="'+(id==='rf'?'表示の始まりの年':'表示の終わりの年')+'">'+list.map(y=>'<option'+(y===cur?' selected':'')+'>'+y+'</option>').join('')+'</select>';
+  const uniq=[...new Set(ys)];
+  $('range').innerHTML=opts.map(o=>'<button class="seg'+(range.mode===o[0]?' on':'')+'" data-range="'+o[0]+'">'+o[1]+'</button>').join('')+
+    '<span class="custom">'+sel1('rf',fromY,uniq.slice(0,-1))+'〜'+sel1('rt',toY,uniq.slice(1))+'年</span>';
+}
+let G=null;
 function draw(){
-  const n=R.years.length,max=Math.max(1,...R.hi,...R.pri,...R.mid,...R.lo);
-  const exp=Math.pow(10,Math.floor(Math.log10(max))),step=[0.5,1,2,5,10].map(k=>k*exp).find(s=>max/s<=5),top=Math.ceil(max/step)*step;
-  const x=j=>X0+(X1-X0)*j/(n-1),y=v=>Y1-(Y1-Y0)*v/top;
-  const path=a=>a.map((v,j)=>(j?'L':'M')+x(j).toFixed(1)+' '+y(v).toFixed(1)).join('');
-  let g='';
-  for(let v=0;v<=top*1.001;v+=step)g+='<line x1="'+X0+'" x2="'+X1+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(X0-4)+'" y="'+(y(v)+3.5)+'" text-anchor="end" font-size="9" fill="var(--dim)">'+(v?man(v).replace('円',''):'0')+'</text>';
-  const every=Math.max(1,Math.ceil((n-1)/6/5)*5);
-  for(let j=1;j<n;j++)if(R.years[j]%every===0)g+='<text x="'+x(j)+'" y="'+(Y1+16)+'" text-anchor="middle" font-size="9" fill="var(--dim)">'+R.years[j]+'</text>';
-  g+='<path d="'+path(R.hi)+R.lo.map((v,j)=>'L'+x(j).toFixed(1)+' '+y(v).toFixed(1)).reverse().join('')+'Z" fill="var(--band)"/>';
-  g+='<path d="'+path(R.pri)+'" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="4 3"/>';
-  g+='<path d="'+path(R.mid)+'" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linejoin="round"/>';
+  const svg=$('chart'),W=Math.max(280,svg.clientWidth||svg.parentNode.clientWidth-32||320),H=wide()?Math.min(440,Math.max(320,innerHeight*0.42)):250;
+  const a=win.a,b=win.b,L=50,Rm=14,T=20,B=30,Y1=H-B;
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('height',H);
+  const sl=arr=>arr.slice(a,b+1);
+  const goalOn=view==='all'&&st.goal.amount>0&&st.goal.year>=NOW.y;
+  let max=Math.max(1,...sl(R.hi),...sl(R.pri),...sl(R.mid),...sl(R.lo));
+  const gIdx=st.goal.year-NOW.y+1;
+  if(goalOn&&gIdx>=a&&gIdx<=b&&st.goal.amount<max*2.5)max=Math.max(max,st.goal.amount);
+  const exp=Math.pow(10,Math.floor(Math.log10(max))),step=[0.2,0.5,1,2,5,10].map(k=>k*exp).find(s=>max/s<=5),top=Math.ceil(max/step)*step;
+  const x=j=>L+(W-L-Rm)*(j-a)/(b-a),y=v=>Y1-(Y1-T)*v/top;
+  G={x:x,L:L,W:W,Rm:Rm};
+  const pts=arr=>{let s='';for(let j=a;j<=b;j++)s+=(j>a?'L':'M')+x(j).toFixed(1)+' '+y(arr[j]).toFixed(1);return s};
+  let g='<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--leaf)" stop-opacity=".28"/><stop offset="1" stop-color="var(--leaf)" stop-opacity="0"/></linearGradient></defs>';
+  for(let v=0;v<=top*1.001;v+=step)g+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--faint)">'+(v?man(v).replace('円',''):'0')+'</text>';
+  const span=b-a,xs=[1,2,5,10,20,25,50].find(s=>span/s<=Math.max(3,Math.floor((W-L-Rm)/58)))||50;
+  for(let j=Math.max(a,1);j<=b;j++)if(R.years[j]%xs===0)g+='<text x="'+x(j)+'" y="'+(Y1+19)+'" text-anchor="middle" font-size="11" fill="var(--faint)">'+R.years[j]+'</text>';
+  let band=pts(R.hi);for(let j=b;j>=a;j--)band+='L'+x(j).toFixed(1)+' '+y(R.lo[j]).toFixed(1);
+  g+='<path d="'+band+'Z" fill="var(--band)"/>';
+  g+='<path d="'+pts(R.mid)+'L'+x(b)+' '+Y1+'L'+x(a)+' '+Y1+'Z" fill="url(#ga)"/>';
+  g+='<path d="'+pts(R.pri)+'" fill="none" stroke="var(--faint)" stroke-width="1.5" stroke-dasharray="4 4"/>';
+  g+='<path d="'+pts(R.mid)+'" fill="none" stroke="var(--leaf)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
   let anyOver=false;
-  for(let j=1;j<n;j++)if(R.over[j]>0.5){anyOver=true;g+='<line x1="'+x(j-1)+'" x2="'+x(j)+'" y1="'+(Y1+3)+'" y2="'+(Y1+3)+'" stroke="var(--amber)" stroke-width="3"/>'}
+  for(let j=Math.max(a+1,1);j<=b;j++)if(R.over[j]>0.5){anyOver=true;g+='<line x1="'+x(j-1)+'" x2="'+x(j)+'" y1="'+(Y1+3)+'" y2="'+(Y1+3)+'" stroke="var(--amber)" stroke-width="3"/>'}
   $('legOver').hidden=!anyOver;
-  g+='<line x1="'+x(sel)+'" x2="'+x(sel)+'" y1="'+Y0+'" y2="'+Y1+'" stroke="var(--ink)" stroke-width="1" opacity=".45"/><circle cx="'+x(sel)+'" cy="'+y(R.mid[sel])+'" r="4.5" fill="var(--green)" stroke="var(--card)" stroke-width="2"/>';
-  $('chart').innerHTML=g;
+  // 目標の線
+  const showGoal=goalOn&&st.goal.amount<=top;$('legGoal').hidden=!showGoal;
+  if(showGoal){const gy=y(st.goal.amount);g+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+gy+'" y2="'+gy+'" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="6 4"/>';
+    if(gIdx>=a&&gIdx<=b)g+='<circle cx="'+x(gIdx)+'" cy="'+gy+'" r="4" fill="var(--card)" stroke="var(--amber)" stroke-width="2"/>'}
+  // 使い始める年・まとまった引き出しの印
+  who().forEach(p=>{
+    if(p.withdraw.on){const j=p.birthYear+p.withdraw.fromAge-NOW.y+1;if(j>=a&&j<=b&&j>0)g+='<line x1="'+x(j)+'" x2="'+x(j)+'" y1="'+T+'" y2="'+Y1+'" stroke="var(--faint)" stroke-width="1" stroke-dasharray="2 4"/><text x="'+Math.min(x(j)+4,W-Rm-44)+'" y="'+(T+2)+'" font-size="10.5" fill="var(--dim)">使い始め</text>'}
+    p.lumps.forEach(l=>{const j=l.year-NOW.y+1;if(j>=Math.max(a,1)&&j<=b)g+='<path d="M'+x(j)+' '+(Y1-1)+'l-4.500 -7h9z" fill="var(--amber)"/>'});
+  });
+  // 選んでいる年
+  const sx=x(sel),sy=y(R.mid[sel]),lab=R.years[sel]+'年　'+man(R.mid[sel]),tw=lab.length*11.5+16,tx=Math.max(L,Math.min(W-Rm-tw,sx-tw/2)),ty=Math.max(2,sy-40);
+  g+='<line x1="'+sx+'" x2="'+sx+'" y1="'+T+'" y2="'+Y1+'" stroke="var(--ink)" stroke-width="1" opacity=".35"/>';
+  g+='<circle cx="'+sx+'" cy="'+y(R.hi[sel])+'" r="3" fill="var(--leaf)" opacity=".5"/><circle cx="'+sx+'" cy="'+y(R.lo[sel])+'" r="3" fill="var(--leaf)" opacity=".5"/>';
+  g+='<circle cx="'+sx+'" cy="'+sy+'" r="6" fill="var(--leaf)" stroke="var(--card)" stroke-width="2.5"/>';
+  g+='<rect x="'+tx+'" y="'+ty+'" width="'+tw+'" height="24" rx="12" fill="var(--ink)"/><text x="'+(tx+tw/2)+'" y="'+(ty+16.5)+'" text-anchor="middle" font-size="12" font-weight="700" fill="var(--card)">'+lab+'</text>';
+  svg.innerHTML=g;
 }
 function readout(){
-  const yv=R.years[sel],who=view==='all'?st.people:st.people.filter(p=>p.id===view);
-  const ages=who.map(p=>(p.name||'（名前なし）')+' '+(yv-p.birthYear)+'歳').join('・');
-  $('sumHead').textContent=yv+'年の終わり（'+ages+'）'+(view==='all'&&st.people.length>1?'／家族合計':'')+(st.real?'／今の価値で':'');
-  $('sumBig').textContent='約 '+man(R.mid[sel]);
-  $('sumSub').textContent='低めなら '+man(R.lo[sel])+'、高めなら '+man(R.hi[sel]);
-  let h='<span class="k">積み立てた元本</span><b>'+man(R.pri[sel])+'</b><span class="k">増えた分（ふつう）</span><b>'+man(R.mid[sel]-R.pri[sel])+'</b>';
-  if(R.out[sel]>0.5)h+='<span class="k">この年に使う金額</span><b>'+man(R.out[sel])+'（月あたり約'+man(R.out[sel]/12)+'）</b>';
-  if(R.over[sel]>0.5)h+='<span class="k">NISAの枠を超える分</span><b>'+man(R.over[sel])+'</b>';
-  $('read').innerHTML=h;
+  const yv=R.years[sel],ages=who().map(p=>(p.name||'（名前なし）')+' '+(yv-p.birthYear)+'歳').join('・');
+  $('sumHead').textContent=yv+'年の終わり（'+ages+'）'+(view==='all'&&st.people.length>1?'｜家族合計':'')+(st.real?'｜今の価値で':'');
+  const f=fmt(R.mid[sel]);$('sumBig').innerHTML='<small>約</small> '+f[0]+'<small>'+f[1]+'</small>';
+  $('sumSub').innerHTML='低めなら <b>'+man(R.lo[sel])+'</b>、高めなら <b>'+man(R.hi[sel])+'</b>';
+  const pri=R.pri[sel],gain=R.mid[sel]-pri;
+  let h='<div class="tile"><span>積み立てた元本</span><b>'+man(pri)+'</b></div>'+
+    '<div class="tile"><span>増えた分（ふつう）</span><b>'+(gain>=0?'+':'')+man(gain)+'</b>'+(pri>1?'<small>元本の'+(R.mid[sel]/pri).toFixed(2)+'倍</small>':'')+'</div>';
+  if(R.out[sel]>0.5)h+='<div class="tile"><span>この年に使う金額</span><b>'+man(R.out[sel])+'</b><small>月あたり約'+man(R.out[sel]/12)+'</small></div>';
+  else{let mo=0;who().forEach(p=>p.plans.forEach(pl=>{if(yv>=pl.from&&yv<=pl.to)mo+=pl.monthly+pl.bonusYearly/12}));h+='<div class="tile"><span>この年の積立</span><b>'+man(mo*12)+'</b><small>月あたり約'+man(mo)+'</small></div>'}
+  if(R.over[sel]>0.5)h+='<div class="tile warnt"><span>NISAの枠を超える分</span><b>'+man(R.over[sel])+'</b><small>課税口座になる分</small></div>';
+  else h+='<div class="tile"><span>低め〜高めの幅</span><b>'+man(R.hi[sel]-R.lo[sel])+'</b><small>年'+st.rates[0]+'%〜'+st.rates[2]+'%</small></div>';
+  $('tiles').innerHTML=h;
+  document.querySelectorAll('#tbody tr').forEach(tr=>tr.classList.toggle('on',+tr.dataset.j===sel));
+}
+function table(){
+  const ps=who(),out=R.out.some(v=>v>0.5);
+  $('thead').innerHTML='<tr><th>年</th><th style="text-align:left">年齢</th><th>元本</th><th>低め</th><th>ふつう</th><th>高め</th>'+(out?'<th>使う金額</th>':'')+'</tr>';
+  let h='';
+  for(let j=Math.max(win.a,1);j<=win.b;j++){const yv=R.years[j];
+    h+='<tr data-j="'+j+'"><td>'+yv+'</td><td class="age">'+ps.map(p=>yv-p.birthYear).join('・')+'歳</td><td>'+man(R.pri[j])+'</td><td>'+man(R.lo[j])+'</td><td class="m">'+man(R.mid[j])+'</td><td>'+man(R.hi[j])+'</td>'+(out?'<td>'+(R.out[j]>0.5?man(R.out[j]):'')+'</td>':'')+'</tr>'}
+  $('tbody').innerHTML=h;
 }
 function messages(){
   let h='';const low=R.sims[0],mid=R.sims[1];
   st.people.forEach((p,i)=>{
     const nm=esc(p.name||'（名前なし）'),s=low.people[i].short,s2=mid.people[i].short;
-    if(s)h+='<div class="warn">'+nm+'：低めの場合、'+s.year+'年（'+s.age+'歳）でお金が足りなくなります。'+(s2?'ふつうの場合でも'+s2.year+'年（'+s2.age+'歳）です。':'ふつうの場合は足ります。')+'</div>';
-    else if(p.withdraw.on)h+='<div class="note">'+nm+'：低めの場合でも'+p.withdraw.toAge+'歳まで残ります。</div>';
+    if(s)h+='<div class="warn"><b>'+nm+'</b>：低めの場合、'+s.year+'年（'+s.age+'歳）でお金が足りなくなります。'+(s2?'ふつうの場合でも'+s2.year+'年（'+s2.age+'歳）です。':'ふつうの場合は足ります。')+'</div>';
+    else if(p.withdraw.on)h+='<div class="ok"><b>'+nm+'</b>：低めの場合でも'+p.withdraw.toAge+'歳まで残ります。</div>';
     const ov=mid.people[i].yOver,j=ov.findIndex(v=>v>0.5);
     if(j>0){const yv=mid.years[j],age=yv-p.birthYear;
-      h+='<div class="warn">'+nm+'：'+yv+'年'+(age<18?'（'+age+'歳）は、まだNISAを使えない年齢です。18歳になる年までの積立は課税口座になります':'から、NISAの枠を超える分があります。超える分は課税口座になります')+'（その部分は税金を引く前の金額です）。</div>'}
+      h+='<div class="warn"><b>'+nm+'</b>：'+yv+'年'+(age<18?'（'+age+'歳）は、まだNISAを使えない年齢です。18歳になる年までの積立は課税口座になります':'から、NISAの枠を超える分があります。超える分は課税口座になります')+'（その部分は税金を引く前の金額です）。</div>'}
   });
   $('msgs').innerHTML=h;
   let gh='';const g=st.goal;
   if(g.amount>0){
     if(g.year<NOW.y)gh='<p class="note">目標の年は今年以降にしてください。</p>';
     else{const a=solveExtra(st,st.rates[1],NOW,st.real),b=solveExtra(st,st.rates[0],NOW,st.real);
-      const line=(lab,v)=>'<div class="row"><label>'+lab+'</label><b>'+(v<1?'今のままで届きます':'毎月あと '+Math.ceil(v).toLocaleString('ja-JP')+'円')+'</b></div>';
-      gh=line('ふつうの場合',a)+line('低めの場合',b)+'<p class="note">家族合計で、今から'+g.year+'年の終わりまで毎月上乗せする金額です'+(st.real?'（目標額は今の価値で考えています）':'')+'。</p>'}
+      const line=(lab,v)=>'<div class="row"><label class="l">'+lab+'</label><b>'+(v<1?'今のままで届きます':'毎月あと '+Math.ceil(v).toLocaleString('ja-JP')+'円')+'</b></div>';
+      gh='<div class="sec">'+line('ふつうの場合',a)+line('低めの場合',b)+'<p class="note">家族合計で、今から'+g.year+'年の終わりまで毎月上乗せする金額です'+(st.real?'（目標額は今の価値で考えています）':'')+'。グラフには目標の線が出ます。</p></div>'}
   }else gh='<p class="note">目標の金額を入れると、毎月あといくら必要かを計算します。</p>';
   $('goalOut').innerHTML=gh;
 }
 function renderViews(){
-  $('views').innerHTML=st.people.length<2?'':[['all','家族合計']].concat(st.people.map(p=>[p.id,p.name||'（名前なし）'])).map(v=>'<button class="chip'+(v[0]===view?' on':'')+'" data-v="'+esc(v[0])+'">'+esc(v[1])+'</button>').join('');
-  $('realBtn').textContent=st.real?'今の価値で見る：オン':'今の価値で見る：オフ';$('realBtn').classList.toggle('on',st.real);
+  $('views').innerHTML=st.people.length<2?'':[['all','家族合計']].concat(st.people.map(p=>[p.id,p.name||'（名前なし）'])).map(v=>'<button class="pill'+(v[0]===view?' on':'')+'" data-v="'+esc(v[0])+'">'+esc(v[1])+'</button>').join('');
+  $('realBtn').classList.toggle('on',st.real);$('realBtn').setAttribute('aria-checked',st.real);
 }
-function update(){compute();renderViews();draw();readout();messages()}
+function update(){compute();renderViews();renderRange();draw();table();readout();messages()}
 function all(){renderForm();update()}
 
 document.addEventListener('input',e=>{
@@ -309,17 +492,27 @@ document.addEventListener('input',e=>{
   save();sel=null;
   if(t.dataset.r)all();else update();
 });
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='rf'||t.id==='rt'){range={mode:'custom',from:+$('rf').value,to:+$('rt').value};if(range.to<=range.from)range.to=range.from+1;update()}
+  else if(t.classList.contains('name'))renderForm();
+});
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-act],[data-v]');if(!t)return;
+  const t=e.target.closest('[data-act],[data-v],[data-range],[data-go],#tbody tr');if(!t)return;
+  if(t.dataset.go){document.body.dataset.t=t.dataset.go;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b===t));scrollTo(0,0);draw();return}
   if(t.dataset.v){view=t.dataset.v;update();return}
+  if(t.dataset.range){range={mode:t.dataset.range,from:0,to:0};update();return}
+  if(t.tagName==='TR'){sel=+t.dataset.j;draw();readout();return}
   const i=+t.dataset.i,j=+t.dataset.j,p=st.people[i],a=t.dataset.act;
   if(a==='more')more[p.id]=!more[p.id];
+  else if(a==='step')setP(t.dataset.p,Math.max(0,getP(t.dataset.p)+(+t.dataset.d)));
+  else if(a==='mode')p.withdraw.mode=t.dataset.m;
   else if(a==='addPlan'){const l=p.plans[p.plans.length-1];if(p.plans.length>=12)return;p.plans.push({from:l.to+1,to:l.to+10,monthly:l.monthly,bonusYearly:l.bonusYearly})}
   else if(a==='delPlan')p.plans.splice(j,1);
   else if(a==='addLump'){if(p.lumps.length>=20)return;p.lumps.push({year:NOW.y+10,amount:1000000})}
   else if(a==='delLump')p.lumps.splice(j,1);
   else if(a==='delPerson'){if(!confirm((p.name||'この人')+' を消しますか？'))return;st.people.splice(i,1)}
-  else if(a==='reset'){if(!confirm('入力した内容をすべて消して、最初の状態に戻しますか？'))return;st=sample();view='all'}
+  else if(a==='reset'){if(!confirm('入力した内容をすべて消して、最初の状態に戻しますか？'))return;st=sample();view='all';range={mode:'all',from:0,to:0}}
   else if(a==='export'){const u=URL.createObjectURL(new Blob([JSON.stringify(st,null,1)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='sprout-backup-'+D.toISOString().slice(0,10)+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000);return}
   else if(a==='import'){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{const r=new FileReader();r.onload=()=>{let o=null;try{o=norm(JSON.parse(r.result))}catch(x){}
       if(!o){alert('このファイルは読み込めませんでした。');return}
@@ -331,12 +524,13 @@ document.addEventListener('click',e=>{
   else return;
   sel=null;save();all();
 });
-$('addPerson').onclick=()=>{if(st.people.length>=8)return;const p=newPerson('',1990);st.people.push(p);sel=null;save();all()};
+$('addPerson').onclick=()=>{if(st.people.length>=8)return;st.people.push(newPerson('',1990));sel=null;save();all()};
 $('realBtn').onclick=()=>{st.real=!st.real;save();update()};
 const svg=$('chart');
-function pickX(e){const r=svg.getBoundingClientRect(),vx=(e.clientX-r.left)/r.width*360,n=R.years.length;sel=Math.max(1,Math.min(n-1,Math.round((vx-X0)/(X1-X0)*(n-1))));draw();readout()}
-svg.addEventListener('pointerdown',e=>{pickX(e)});
+function pickX(e){const r=svg.getBoundingClientRect(),vx=(e.clientX-r.left)/r.width*G.W,a=win.a,b=win.b;sel=Math.max(Math.max(a,1),Math.min(b,Math.round(a+(vx-G.L)/(G.W-G.L-G.Rm)*(b-a))));draw();readout()}
+svg.addEventListener('pointerdown',pickX);
 svg.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')pickX(e)});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(draw,80)});
 
 // 送られてきたリンク（#d=…）の取り込み
 (function(){const m=location.hash.match(/^#d=([\w-]+)$/);if(!m)return;let o=null;
@@ -344,6 +538,7 @@ svg.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')pic
   history.replaceState(null,'',location.pathname);
   if(!o){alert('このリンクは読み込めませんでした。');return}
   if(confirm('送られてきた内容（'+o.people.length+'人分）を取り込みますか？今この端末にある内容は置き換わります。')){st=o;save()}})();
+document.querySelector('#tabs button').classList.add('on');
 all();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
