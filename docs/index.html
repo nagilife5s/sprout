@@ -82,6 +82,25 @@ svg#chart{display:block;width:100%;touch-action:pan-y;user-select:none;-webkit-u
 .kind{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:99px;color:#fff;margin-left:6px;vertical-align:2px}
 .pill .kind{margin-left:5px;font-size:10px;padding:0 6px}
 .types{flex-wrap:wrap}
+.brand>div{flex:1;min-width:0}
+.lockbtn{border:1px solid var(--line);background:var(--card);color:var(--dim);border-radius:11px;width:36px;height:36px;display:grid;place-items:center;flex:none}
+.scen{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:-4px 0 4px}
+.scen select{flex:1;min-width:140px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;padding:7px 10px;font:600 14px/1.2 inherit}
+.scen button{border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:99px;padding:6px 11px;font-size:12.5px}
+.lock{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:radial-gradient(120% 80% at 100% 0%,#2f7354 0%,#1c4a37 40%,#0f2a1f 100%)}
+.lock[hidden]{display:none}
+body.locked .app,body.locked .tabs{visibility:hidden}
+.lockbox{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;color:#eaf4ec}
+.lockbox .logo{width:56px;height:56px;border-radius:17px;background:#ffffff14;display:grid;place-items:center;margin-bottom:6px}
+.lockbox b{font-size:20px}
+.lockbox p{margin:0;font-size:13px;color:#cfe3d6;line-height:1.6}
+.lockbox input{width:100%;border:1px solid #ffffff33;background:#ffffff14;color:#fff;border-radius:14px;padding:13px 14px;font-size:17px;text-align:center;letter-spacing:.2em}
+.lockbox input::placeholder{color:#cfe3d699;letter-spacing:.05em}
+.lockbox input[hidden]{display:none}
+.lockerr{color:#ffb4a8!important;min-height:1em}
+.lockgo{width:100%;border:none;background:var(--lime);color:#17300f;font-weight:700;border-radius:14px;padding:13px;font-size:16px}
+.lockbox .txt{color:#cfe3d6;background:none;border:none;font-size:13px}
+.lockbox .txt[hidden]{display:none}
 .tile.warnt{background:var(--amber-bg);border-color:transparent}
 
 .note{font-size:12.5px;color:var(--dim);margin:8px 0 0}
@@ -229,10 +248,23 @@ tbody tr{transition:background .15s}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <body data-t="view">
+<div class="lock" id="lock" hidden>
+  <form class="lockbox" id="lockForm" autocomplete="off">
+    <span class="logo"><svg viewBox="0 0 24 24" width="30" height="30" fill="none"><path d="M12 21v-9" stroke="#b6e06a" stroke-width="2" stroke-linecap="round"/><path d="M12 14c0-4-2.6-6.5-7-6.5 0 4.2 2.6 6.5 7 6.5z" fill="#5fc48d"/><path d="M12 11.5c0-4.5 3-7.5 8-7.5 0 5-3 7.5-8 7.5z" fill="#b6e06a"/></svg></span>
+    <b id="lockTitle"></b><p id="lockMsg"></p>
+    <input type="password" id="lockIn1" placeholder="パスコード" aria-label="パスコード">
+    <input type="password" id="lockIn2" placeholder="もう一度" aria-label="パスコードをもう一度">
+    <p class="lockerr" id="lockErr"></p>
+    <button type="submit" class="lockgo" id="lockGo">開く</button>
+    <button type="button" class="txt" id="lockCancel">やめる</button>
+    <button type="button" class="txt" id="lockForgot">パスコードを忘れたとき</button>
+  </form>
+</div>
 <div class="app">
   <aside class="side">
     <div>
-      <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M12 21v-9" stroke="#b6e06a" stroke-width="2" stroke-linecap="round"/><path d="M12 14c0-4-2.6-6.5-7-6.5 0 4.2 2.6 6.5 7 6.5z" fill="#5fc48d"/><path d="M12 11.5c0-4.5 3-7.5 8-7.5 0 5-3 7.5-8 7.5z" fill="#b6e06a"/></svg></span><div><b>Sprout</b><small>家族の資産づくりの見通し</small></div></div>
+      <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M12 21v-9" stroke="#b6e06a" stroke-width="2" stroke-linecap="round"/><path d="M12 14c0-4-2.6-6.5-7-6.5 0 4.2 2.6 6.5 7 6.5z" fill="#5fc48d"/><path d="M12 11.5c0-4.5 3-7.5 8-7.5 0 5-3 7.5-8 7.5z" fill="#b6e06a"/></svg></span><div><b>Sprout</b><small>家族の資産づくりの見通し</small></div><button class="lockbtn" id="lockNow" hidden aria-label="今すぐロックする"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button></div>
+      <div class="scen" id="scen"></div>
     </div>
     <div data-tab="input">
       <h2 class="page">入力</h2>
@@ -415,10 +447,41 @@ function norm(o){
       })};
   }catch(e){return null}
 }
-let st=null;
-try{st=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
-if(!st)st=sample();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+// ---- 保存：シナリオの束（vault）を、ロックありなら暗号化して保存する ----
+const KEYV='sprout-vault',KEYL='sprout-lock';
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const TE=new TextEncoder(),TD=new TextDecoder();
+const b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(pass,salt){
+  const k=await crypto.subtle.importKey('raw',TE.encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:310000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function seal(obj,key,salt){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,TE.encode(JSON.stringify(obj)));
+  return {sprout:'enc1',salt:b64(salt),iv:b64(iv),ct:b64(ct)};
+}
+async function unseal(box,key){return JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(box.iv)},key,ub64(box.ct))))}
+const isBox=o=>o&&o.sprout==='enc1'&&typeof o.ct==='string';
+// シナリオの束の形を確かめる。1つのシナリオ（古い形）でも受け取る
+function normVault(o){
+  if(o&&Array.isArray(o.list)){
+    const list=o.list.slice(0,20).map(x=>({id:String(x.id||uid()).replace(/\W/g,'').slice(0,12)||uid(),name:String(x.name||'シナリオ').slice(0,30),st:norm(x.st)})).filter(x=>x.st);
+    if(!list.length)return null;
+    return {list:list,active:list.some(x=>x.id===o.active)?o.active:list[0].id};
+  }
+  const s=norm(o);if(!s)return null;const id=uid();return {list:[{id:id,name:'シナリオ1',st:s}],active:id};
+}
+let vault=null,ckey=null,csalt=null,st=null,saving=Promise.resolve();
+const cur=()=>vault.list.find(x=>x.id===vault.active);
+function save(){
+  cur().st=st;
+  if(ckey){const v=JSON.parse(JSON.stringify(vault)),k=ckey,s=csalt;saving=saving.then(()=>seal(v,k,s)).then(b=>{if(ckey===k)lsSet(KEYL,JSON.stringify(b))}).catch(()=>{})}
+  else lsSet(KEYV,JSON.stringify(vault));
+}
 let view='all',sel=null,more={},R=null,range={mode:'all',from:0,to:0},win={a:0,b:1};
 const wide=()=>matchMedia('(min-width:960px)').matches;
 
@@ -468,7 +531,11 @@ function renderForm(){
     '<div class="sec"><h3>物の値段の上がり方（1年あたり）</h3><div class="row">'+inp('inflation','num','s','%')+'<label>「今の価値で見る」で使います</label></div></div>'+
     '<div class="sec"><h3>大人のNISAの枠（1人あたり）</h3><div class="row"><label>1年</label>'+inp('limits.annual','man','n','万円')+'<label>一生</label>'+inp('limits.life','man','n','万円')+'</div>'+
     '<p class="note">18歳になる年から数えます。月10万円を超える分は成長投資枠（一生で1,200万円まで）を使います。売って空いた枠が翌年に戻る分は計算していません。</p></div>'+
-    '<div class="sec"><h3>データ</h3><div class="row"><button class="btn" data-act="share">家族に送るリンクを作る</button></div><div class="row"><button class="btn" data-act="export">ファイルに書き出す</button><button class="btn" data-act="import">ファイルから読み込む</button></div><div class="row"><button class="btn" data-act="reset" style="color:var(--red)">最初の状態に戻す</button></div>'+
+    '<div class="sec"><h3>パスコードでロック</h3>'+(ckey?
+      '<p class="note" style="margin:2px 0 6px">オン：データは暗号化して保存しています。開くたびと、10分さわらなかったときにパスコードを聞きます。</p><div class="row"><button class="btn" data-act="passChange">パスコードを変える</button><button class="btn" data-act="passOff">ロックを外す</button></div>'
+      :'<p class="note" style="margin:2px 0 6px">オフ：データは暗号化せずにこの端末に保存しています。家族の数字を入れるならオンにしてください。</p><div class="row"><button class="btn" data-act="passOn" style="font-weight:700">パスコードを決めてロックする</button></div>')+'</div>'+
+    '<div class="sec"><h3>データ</h3><div class="row"><button class="btn" data-act="share">家族に送るリンクを作る</button></div><div class="row"><button class="btn" data-act="export">ファイルに書き出す</button><button class="btn" data-act="import">ファイルから読み込む</button></div><div class="row"><button class="btn" data-act="reset" style="color:var(--red)">このシナリオを最初の状態に戻す</button></div>'+
+    '<p class="note">リンクは、そのとき決めるパスコードで暗号化します。パスコードはリンクとは別の方法で伝えてください。'+(ckey?'書き出すファイルも、今のパスコードで暗号化します。':'ロックがオフのあいだは、書き出すファイルは暗号化されません。')+'</p>'+
     '<p class="note" id="testOut"></p></div>';
   const bad=selfTest();$('testOut').textContent=bad.length?'計算の確認で問題が見つかりました: '+bad.join(' / '):'計算の確認: 問題なし';
 }
@@ -672,7 +739,14 @@ function renderViews(){
   $('realBtn').classList.toggle('on',st.real);$('realBtn').setAttribute('aria-checked',st.real);
 }
 function update(){compute();renderViews();renderRange();draw();table();miles();readout();syncQuick();messages()}
-function all(){renderForm();update()}
+function renderScen(){
+  $('scen').innerHTML='<select id="scSel" aria-label="シナリオ">'+vault.list.map(x=>'<option value="'+x.id+'"'+(x.id===vault.active?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>'+
+    '<button data-act="scCopy">複製して試す</button><button data-act="scName">名前</button>'+(vault.list.length>1?'<button data-act="scDel" style="color:var(--red)">削除</button>':'');
+  $('lockNow').hidden=!ckey;
+}
+function all(){renderScen();renderForm();update()}
+function useScen(id){vault.active=id;st=cur().st;view='all';sel=null;range={mode:'all',from:0,to:0};shown=null}
+function addScen(name,s){if(vault.list.length>=20){alert('シナリオは20個までです。');return false}const id=uid();vault.list.push({id:id,name:name.slice(0,30),st:s});useScen(id);return true}
 
 document.addEventListener('input',e=>{
   const t=e.target,p=t.dataset.p;
@@ -687,6 +761,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.id==='scSel'){useScen(t.value);save();all();return}
   if(t.id==='rf'||t.id==='rt'){range={mode:'custom',from:+$('rf').value,to:+$('rt').value};if(range.to<=range.from)range.to=range.from+1;update()}
   else if(t.dataset.q||t.classList.contains('name'))renderForm();
 });
@@ -707,15 +782,15 @@ document.addEventListener('click',e=>{
   else if(a==='addLump'){if(p.lumps.length>=20)return;p.lumps.push({year:NOW.y+10,amount:1000000})}
   else if(a==='delLump')p.lumps.splice(j,1);
   else if(a==='delPerson'){if(!confirm((p.name||'この人')+' を消しますか？'))return;st.people.splice(i,1)}
-  else if(a==='reset'){if(!confirm('入力した内容をすべて消して、最初の状態に戻しますか？'))return;st=sample();view='all';range={mode:'all',from:0,to:0}}
-  else if(a==='export'){const u=URL.createObjectURL(new Blob([JSON.stringify(st,null,1)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='sprout-backup-'+D.toISOString().slice(0,10)+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000);return}
-  else if(a==='import'){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{const r=new FileReader();r.onload=()=>{let o=null;try{o=norm(JSON.parse(r.result))}catch(x){}
-      if(!o){alert('このファイルは読み込めませんでした。');return}
-      if(confirm('今の内容を、読み込んだ内容（'+o.people.length+'人分）で置き換えますか？')){st=o;view='all';sel=null;save();all()}};if(f.files[0])r.readAsText(f.files[0])};f.click();return}
-  else if(a==='share'){const url=location.origin+location.pathname+'#d='+btoa(unescape(encodeURIComponent(JSON.stringify(st)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-    if(navigator.share)navigator.share({title:'Sprout',url:url}).catch(()=>{});
-    else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>alert('リンクをコピーしました。LINEなどに貼り付けて送ってください。'),()=>prompt('このリンクをコピーして送ってください',url));
-    else prompt('このリンクをコピーして送ってください',url);return}
+  else if(a==='reset'){if(!confirm('このシナリオの入力をすべて消して、最初の状態に戻しますか？'))return;st=sample();view='all';range={mode:'all',from:0,to:0}}
+  else if(a==='scCopy'){if(!addScen(cur().name+'のコピー',JSON.parse(JSON.stringify(st))))return;more={}}
+  else if(a==='scName'){const n=prompt('シナリオの名前',cur().name);if(n==null||!n.trim())return;cur().name=n.trim().slice(0,30)}
+  else if(a==='scDel'){if(vault.list.length<2||!confirm('シナリオ「'+cur().name+'」を消しますか？元には戻せません。'))return;vault.list=vault.list.filter(x=>x.id!==vault.active);useScen(vault.list[0].id)}
+  else if(a==='passOn'||a==='passChange'){setPass();return}
+  else if(a==='passOff'){if(!confirm('ロックを外しますか？データは暗号化されずにこの端末に保存されます。'))return;ckey=null;csalt=null;lsDel(KEYL)}
+  else if(a==='export'){exportFile();return}
+  else if(a==='import'){importFile();return}
+  else if(a==='share'){shareLink();return}
   else return;
   sel=null;save();all();
 });
@@ -727,15 +802,79 @@ svg.addEventListener('pointerdown',pickX);
 svg.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')pickX(e)});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(draw,80)});
 
-// 送られてきたリンク（#d=…）の取り込み
-(function(){const m=location.hash.match(/^#d=([\w-]+)$/);if(!m)return;let o=null;
-  try{o=norm(JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/'))))))}catch(e){}
-  history.replaceState(null,'',location.pathname);
-  if(!o){alert('このリンクは読み込めませんでした。');return}
-  if(confirm('送られてきた内容（'+o.people.length+'人分）を取り込みますか？今この端末にある内容は置き換わります。')){st=o;save()}})();
+// ---- パスコードの画面 ----
+// mode: 'open'（開く）/'new'（2回入れる）/'ask'（1回、やめられる）。入力されたパスコードを返す。やめたら null
+function askPass(mode,title,msg,check){
+  return new Promise(res=>{
+    const L=$('lock'),i1=$('lockIn1'),i2=$('lockIn2'),err=$('lockErr'),go=$('lockGo');
+    $('lockTitle').textContent=title;$('lockMsg').textContent=msg;err.textContent='';i1.value='';i2.value='';
+    i2.hidden=mode!=='new';$('lockCancel').hidden=mode==='open';$('lockForgot').hidden=mode!=='open';
+    go.textContent=mode==='open'?'開く':'決定';L.hidden=false;if(mode==='open')document.body.classList.add('locked');
+    setTimeout(()=>i1.focus(),50);
+    const done=v=>{$('lockForm').onsubmit=null;$('lockCancel').onclick=null;L.hidden=true;document.body.classList.remove('locked');res(v)};
+    $('lockCancel').onclick=()=>done(null);
+    $('lockForm').onsubmit=async e=>{e.preventDefault();const v=i1.value;
+      if(mode==='new'){if(v.length<4){err.textContent='4文字以上にしてください。';return}if(v!==i2.value){err.textContent='2回の入力が合っていません。';return}}
+      if(!v){err.textContent='パスコードを入れてください。';return}
+      if(check){go.disabled=true;go.textContent='確かめています…';const ok=await check(v);go.disabled=false;go.textContent=mode==='open'?'開く':'決定';if(!ok){err.textContent='パスコードが違います。';i1.value='';i1.focus();return}}
+      done(v)};
+  });
+}
+async function setPass(){
+  const p=await askPass('new','パスコードを決める','開くときに使います。4文字以上。忘れるとデータを取り出せないので、控えておいてください。');
+  if(p==null)return;
+  const salt=crypto.getRandomValues(new Uint8Array(16));ckey=await derive(p,salt);csalt=salt;
+  save();await saving;lsDel(KEYV);lsDel(KEY);all();alert('ロックしました。データは暗号化して保存しています。');
+}
+const today=()=>D.toISOString().slice(0,10);
+function download(obj,name){const u=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+async function exportFile(){save();download(ckey?await seal(vault,ckey,csalt):vault,'sprout-backup-'+today()+(ckey?'-locked':'')+'.json')}
+// 読み込んだもの（束・1シナリオ・暗号化）を、シナリオとして足す
+async function takeIn(o,what){
+  if(isBox(o)){let got=null;
+    const p=await askPass('ask','パスコードを入れてください',what+'は暗号化されています。',async v=>{try{got=await unseal(o,await derive(v,ub64(o.salt)));return true}catch(e){return false}});
+    if(p==null)return;o=got}
+  const v=normVault(o);if(!v){alert(what+'は読み込めませんでした。');return}
+  if(!confirm(v.list.length+'個のシナリオ（'+v.list.map(x=>x.name).join('、')+'）を足しますか？今のシナリオはそのまま残ります。'))return;
+  for(const x of v.list)if(!addScen(x.name,x.st))break;
+  save();all();
+}
+function importFile(){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';
+  f.onchange=()=>{const r=new FileReader();r.onload=()=>{let o=null;try{o=JSON.parse(r.result)}catch(x){}takeIn(o,'このファイル')};if(f.files[0])r.readAsText(f.files[0])};f.click()}
+const enc64=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec64=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+async function shareLink(){
+  const p=await askPass('new','リンク用のパスコード','このシナリオだけをリンクにします。受け取る人に、このパスコードを別の方法（口頭など）で伝えてください。');
+  if(p==null)return;
+  const salt=crypto.getRandomValues(new Uint8Array(16)),box=await seal({list:[{id:uid(),name:cur().name,st:st}]},await derive(p,salt),salt);
+  const url=location.origin+location.pathname+'#e='+enc64(JSON.stringify(box));
+  if(navigator.share)navigator.share({title:'Sprout',url:url}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>alert('リンクをコピーしました。パスコードは別に伝えてください。'),()=>prompt('このリンクをコピーして送ってください',url));
+  else prompt('このリンクをコピーして送ってください',url);
+}
+// ---- 自動ロック：10分さわらない、または5分以上ほかのアプリにいたら ----
+let last=Date.now(),hiddenAt=0;
+['pointerdown','keydown','input'].forEach(ev=>addEventListener(ev,()=>{last=Date.now()},true));
+const lockNow=()=>{if(!ckey)return;saving.then(()=>location.reload())};
+setInterval(()=>{if(ckey&&Date.now()-last>600000)lockNow()},30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(ckey&&hiddenAt&&Date.now()-hiddenAt>300000)lockNow()});
+$('lockNow').onclick=lockNow;
+$('lockForgot').onclick=()=>{if(confirm('パスコードが分からないと、保存したデータは取り出せません。\nこの端末のSproutのデータをすべて消して、最初からにしますか？')&&confirm('本当に消しますか？元には戻せません。')){lsDel(KEYL);lsDel(KEYV);lsDel(KEY);location.reload()}};
 document.querySelector('#tabs button').classList.add('on');
 function reveal(){const c=$('chart');c.classList.remove('reveal');void c.getBoundingClientRect();c.classList.add('reveal')}
-all();reveal();
+(async function boot(){
+  const m=location.hash.match(/^#([de])=([\w-]+)$/);if(m)history.replaceState(null,'',location.pathname);
+  let box=null;try{box=JSON.parse(lsGet(KEYL))}catch(e){}
+  if(isBox(box)){
+    await askPass('open','Sprout','パスコードを入れてください。',async v=>{try{const k=await derive(v,ub64(box.salt)),o=await unseal(box,k);vault=normVault(o);if(!vault)return false;ckey=k;csalt=ub64(box.salt);return true}catch(e){return false}});
+  }else{
+    try{vault=normVault(JSON.parse(lsGet(KEYV)))}catch(e){}
+    if(!vault){let old=null;try{old=JSON.parse(lsGet(KEY))}catch(e){}vault=normVault(old)||normVault(sample());lsSet(KEYV,JSON.stringify(vault));lsDel(KEY)}
+  }
+  st=cur().st;all();reveal();
+  if(m){let o=null;try{o=m[1]==='e'?JSON.parse(dec64(m[2])):JSON.parse(dec64(m[2]))}catch(e){}
+    if(!o)alert('このリンクは読み込めませんでした。');else takeIn(o,'送られてきたリンク')}
+})();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
