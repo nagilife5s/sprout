@@ -71,6 +71,17 @@ svg#chart{display:block;width:100%;touch-action:pan-y;user-select:none;-webkit-u
 .tile span{display:block;font-size:12px;color:var(--dim)}
 .tile b{display:block;font:700 20px/1.3 var(--num);font-variant-numeric:tabular-nums}
 .tile small{color:var(--dim);font-size:11.5px}
+.tile.mix{grid-column:1/-1}
+.mixbar{display:flex;height:12px;border-radius:99px;overflow:hidden;margin:8px 0 10px;background:var(--field)}
+.mixbar i{display:block;height:100%;transition:width .3s}
+.mixlist{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}
+.mixlist span{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-size:13px}
+.mixlist span i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.mixlist b{display:inline;font:700 15px/1.2 var(--num)}
+.mixlist em{font-style:normal;color:var(--dim);font-size:11.5px}
+.kind{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:99px;color:#fff;margin-left:6px;vertical-align:2px}
+.pill .kind{margin-left:5px;font-size:10px;padding:0 6px}
+.types{flex-wrap:wrap}
 .tile.warnt{background:var(--amber-bg);border-color:transparent}
 
 .note{font-size:12.5px;color:var(--dim);margin:8px 0 0}
@@ -226,7 +237,7 @@ tbody tr{transition:background .15s}
     <div data-tab="input">
       <h2 class="page">入力</h2>
       <div id="form" style="display:flex;flex-direction:column;gap:14px"></div>
-      <button class="add" id="addPerson">＋ 家族を追加する</button>
+      <button class="add" id="addPerson">＋ 家族・口座を追加する</button>
     </div>
     <div data-tab="goal">
       <h2 class="page">目標から計算</h2>
@@ -269,6 +280,16 @@ tbody tr{transition:background .15s}
 <script>
 //<calc> ここから計算（DOMに触れない）
 const LIMITS={annual:3600000,life:18000000};
+// こどもNISA（2027年から、18歳になる年の前まで）
+const KIDS={annual:600000,life:6000000,from:2027};
+const TYPES={nisa:'NISA',ideco:'iDeCo',kids:'こどもNISA',tax:'課税口座'};
+// その年に使える非課税の枠。null＝NISAが使えない（全部課税口座）、'free'＝枠の考え方がない（iDeCo・課税口座）
+function frame(p,y,age,lim){
+  const t=p.type||'nisa';
+  if(t==='nisa')return age>=18?{a:lim.annual,l:lim.life,k:'book'}:null;
+  if(t==='kids'){if(age>=18)return {a:lim.annual,l:lim.life,k:'bookA'};return y>=KIDS.from?{a:KIDS.annual,l:KIDS.life,k:'book'}:null}
+  return 'free';
+}
 function horizon(st,now){
   let e=now.y+1;
   for(const p of st.people){
@@ -284,18 +305,19 @@ function simulate(st,ratePct,opt){
   opt=opt||{};const now=opt.now,extra=opt.extra||0,extraTo=opt.extraTo||0;
   const lim=st.limits||LIMITS;
   const r=Math.pow(1+ratePct/100,1/12)-1,end=horizon(st,now);
-  const P=st.people.map(p=>({bal:p.initial,pri:p.initial,book:p.nisaUsed||0,short:null,yBal:[p.initial],yPri:[p.initial],yOver:[0],yOut:[0]}));
+  const P=st.people.map(p=>{const pri=p.cost==null?p.initial:Math.min(p.cost,p.initial);return {bal:p.initial,pri:pri,book:p.nisaUsed||0,bookA:0,short:null,yBal:[p.initial],yPri:[pri],yOver:[0],yOut:[0]}});
   const years=[null];
   for(let y=now.y;y<=end;y++){
     years.push(y);
     st.people.forEach((p,i)=>{
-      const s=P[i],age=y-p.birthYear,w=p.withdraw,first=(y===now.y?now.m:1);
+      const s=P[i],age=y-p.birthYear,w=p.withdraw,first=(y===now.y?now.m+1:1),fr=frame(p,y,age,lim);
       const wOn=w.on&&age>=w.fromAge&&age<=w.toAge;
       const rateM=wOn&&w.mode==='rate'?s.bal*(w.ratePct/100)/12:0;
       let inY=0,outY=0;
       for(let m=first;m<=12;m++){
         let c=0,o=0;
         for(const pl of p.plans)if(y>=pl.from&&y<=pl.to){c+=pl.monthly;if(m===6||m===12)c+=pl.bonusYearly/2}
+        if(p.cap&&fr!=='free')c=fr?Math.max(0,Math.min(c,fr.a-inY,fr.l-s[fr.k]-inY)):0;
         if(i===0&&extra&&y<=extraTo)c+=extra;
         if(m===first)for(const l of p.lumps)if(l.year===y)o+=l.amount;
         if(wOn)o+=w.mode==='rate'?rateM:w.monthly;
@@ -308,8 +330,9 @@ function simulate(st,ratePct,opt){
         }
         s.bal*=1+r;
       }
-      let over=inY;
-      if(age>=18){const room=Math.max(0,Math.min(lim.annual,lim.life-s.book));over=Math.max(0,inY-room);s.book+=Math.min(inY,room)}
+      let over=0;
+      if(fr===null)over=inY;
+      else if(fr!=='free'){const room=Math.max(0,Math.min(fr.a,fr.l-s[fr.k]));over=Math.max(0,inY-room);s[fr.k]+=Math.min(inY,room)}
       s.yBal.push(s.bal);s.yPri.push(s.pri);s.yOver.push(over);s.yOut.push(outY);
     });
   }
@@ -318,7 +341,7 @@ function simulate(st,ratePct,opt){
 }
 // 今の価値に直す割り算の係数（index 0 は今）
 function deflators(n,now,infPct){
-  const a=[];for(let k=0;k<n;k++){const mo=k===0?0:(13-now.m)+12*(k-1);a.push(Math.pow(1+infPct/100,mo/12))}return a;
+  const a=[];for(let k=0;k<n;k++){const mo=k===0?0:(12-now.m)+12*(k-1);a.push(Math.pow(1+infPct/100,mo/12))}return a;
 }
 // 目標の年の終わりに家族合計が目標額に届くための、毎月の上乗せ額（円）。0なら今のままで届く
 function solveExtra(st,ratePct,now,real){
@@ -332,7 +355,7 @@ function solveExtra(st,ratePct,now,real){
   return hi;
 }
 function selfTest(){
-  const now={y:2026,m:1},bad=[];
+  const now={y:2026,m:0},bad=[];
   const mk=(o)=>({rates:[2,4,6],inflation:2,limits:LIMITS,goal:{amount:0,year:2026},people:[Object.assign({id:'a',name:'t',birthYear:1990,initial:0,nisaUsed:0,plans:[],lumps:[],withdraw:{on:false,fromAge:65,toAge:95,mode:'fixed',monthly:0,ratePct:4}},o)]});
   const near=(a,b,name)=>{if(!(Math.abs(a-b)<=Math.max(1,Math.abs(b)*1e-9)))bad.push(name+': '+a+' ≠ '+b)};
   let s=simulate(mk({plans:[{from:2026,to:2026,monthly:10000,bonusYearly:0}]}),0,{now});
@@ -348,6 +371,12 @@ function selfTest(){
   s=simulate(mk({nisaUsed:17000000,plans:[{from:2026,to:2026,monthly:100000,bonusYearly:0}]}),0,{now});near(s.total.yOver[1],200000,'NISAの生涯枠を超える分');
   s=simulate(mk({initial:1000000,lumps:[{year:2027,amount:400000}]}),0,{now});near(s.total.yBal[2],600000,'まとまった引き出し');
   const g=mk({});g.goal={amount:1200000,year:2026};near(solveExtra(g,0,now,false),100000,'目標から計算');
+  s=simulate(mk({cap:true,nisaUsed:17000000,plans:[{from:2026,to:2027,monthly:300000,bonusYearly:0}]}),0,{now});near(s.total.yBal[2],1000000,'枠が埋まったら止める');near(s.total.yOver[1],0,'止めれば枠を超えない');
+  s=simulate(mk({type:'kids',birthYear:2020,plans:[{from:2026,to:2027,monthly:60000,bonusYearly:0}]}),0,{now});near(s.total.yOver[1],720000,'こどもNISAは2027年から');near(s.total.yOver[2],120000,'こどもNISAの年間枠');
+  s=simulate(mk({type:'kids',cap:true,birthYear:2020,plans:[{from:2027,to:2040,monthly:50000,bonusYearly:0}]}),0,{now});near(s.total.yBal[12],6000000,'こどもNISAの生涯枠で止める');
+  s=simulate(mk({type:'ideco',plans:[{from:2026,to:2026,monthly:400000,bonusYearly:0}]}),0,{now});near(s.total.yOver[1],0,'iDeCoにNISAの枠は当てはめない');
+  s=simulate(mk({initial:1500000,cost:1000000}),0,{now});near(s.total.yPri[0],1000000,'今の元本');
+  s=simulate(mk({plans:[{from:2026,to:2026,monthly:10000,bonusYearly:0}]}),0,{now:{y:2026,m:11}});near(s.total.yBal[1],10000,'今月までは入金済み');
   return bad;
 }
 //</calc> ここまで計算
@@ -359,13 +388,15 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,8);
 const AV=['#2f9461','#c9792b','#4a7fc0','#a45fb3','#c2566a','#5a9aa0','#8a8f3a','#7a6cc4'];
-const newPerson=(name,by)=>({id:uid(),name:name,birthYear:by,initial:0,nisaUsed:0,plans:[{from:NOW.y,to:NOW.y+19,monthly:30000,bonusYearly:0}],lumps:[],withdraw:{on:false,fromAge:65,toAge:95,mode:'fixed',monthly:100000,ratePct:4}});
+const TC={nisa:'#2f9461',ideco:'#4a7fc0',kids:'#d08a2e',tax:'#8a8f6a'};
+const kind=t=>'<span class="kind" style="background:'+TC[t]+'">'+TYPES[t]+'</span>';
+const newPerson=(name,by)=>({id:uid(),name:name,type:'nisa',birthYear:by,initial:0,cost:null,nisaUsed:0,cap:false,plans:[{from:NOW.y,to:NOW.y+19,monthly:30000,bonusYearly:0}],lumps:[],withdraw:{on:false,fromAge:65,toAge:95,mode:'fixed',monthly:100000,ratePct:4}});
 const sample=()=>({version:1,rates:[2,4,6],inflation:2,real:false,limits:{annual:3600000,life:18000000},people:[newPerson('わたし',1990)],goal:{amount:0,year:NOW.y+20}});
 
 // 読み込んだデータの形と範囲を確かめる。おかしければ null
 function norm(o){
   try{
-    if(!o||o.version!==1||!Array.isArray(o.people)||!o.people.length||o.people.length>8)return null;
+    if(!o||o.version!==1||!Array.isArray(o.people)||!o.people.length||o.people.length>12)return null;
     const num=(v,lo,hi)=>{if(typeof v!=='number'||!isFinite(v)||v<lo||v>hi)throw 0;return v};
     const yen=v=>Math.round(num(v,0,1e12)),yr=v=>Math.round(num(v,1900,2200));
     const base=sample();
@@ -377,7 +408,7 @@ function norm(o){
       people:o.people.map(p=>{
         const w=p.withdraw||{};
         if(!Array.isArray(p.plans)||!p.plans.length||p.plans.length>12||(p.lumps&&(!Array.isArray(p.lumps)||p.lumps.length>20)))throw 0;
-        return {id:String(p.id||uid()).replace(/\W/g,'').slice(0,12)||uid(),name:String(p.name==null?'':p.name).slice(0,20),birthYear:yr(p.birthYear),initial:yen(p.initial),nisaUsed:yen(p.nisaUsed||0),
+        return {id:String(p.id||uid()).replace(/\W/g,'').slice(0,12)||uid(),name:String(p.name==null?'':p.name).slice(0,20),type:TYPES[p.type]?p.type:'nisa',birthYear:yr(p.birthYear),initial:yen(p.initial),cost:p.cost==null?null:yen(p.cost),nisaUsed:yen(p.nisaUsed||0),cap:!!p.cap,
           plans:p.plans.map(x=>({from:yr(x.from),to:yr(x.to),monthly:yen(x.monthly),bonusYearly:yen(x.bonusYearly||0)})),
           lumps:(p.lumps||[]).map(x=>({year:yr(x.year),amount:yen(x.amount)})),
           withdraw:{on:!!w.on,fromAge:Math.round(num(w.fromAge==null?65:w.fromAge,0,120)),toAge:Math.round(num(w.toAge==null?95:w.toAge,0,120)),mode:w.mode==='rate'?'rate':'fixed',monthly:yen(w.monthly||0),ratePct:num(w.ratePct==null?4:w.ratePct,0,30)}};
@@ -398,15 +429,21 @@ const getP=path=>path.split('.').reduce((o,k)=>o[k],st);
 function setP(path,v){const ks=path.split('.'),last=ks.pop();ks.reduce((o,k)=>o[k],st)[last]=v}
 const parseN=s=>{const v=parseFloat(String(s).replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[,，\s]/g,''));return isFinite(v)&&v>=0?v:0};
 // 単位つきの入力欄
-const inp=(path,t,cls,unit)=>{const v=getP(path);return '<span class="f"><input class="'+cls+'" data-p="'+path+'" data-t="'+t+'" inputmode="'+(t==='int'?'numeric':'decimal')+'" value="'+(t==='man'?manIn(v):v)+'"><i>'+unit+'</i></span>'};
+const inp=(path,t,cls,unit,ph)=>{const v=getP(path);return '<span class="f"><input class="'+cls+'" data-p="'+path+'" data-t="'+t+'" inputmode="'+(t==='int'?'numeric':'decimal')+'" value="'+(v==null?'':t==='man'||t==='mann'?manIn(v):v)+'"'+(ph?' placeholder="'+ph+'"':'')+'><i>'+unit+'</i></span>'};
 
 function renderForm(){
   $('form').innerHTML=st.people.map((p,i)=>{
     const b='people.'+i,w=p.withdraw,m=!!more[p.id];
-    return '<section class="card"><div class="who"><span class="av" style="background:'+AV[i%AV.length]+'">'+esc((p.name||'？').slice(0,1))+'</span><input class="name" data-p="'+b+'.name" data-t="str" value="'+esc(p.name)+'" placeholder="名前" aria-label="名前">'+
+    return '<section class="card"><div class="who"><span class="av" style="background:'+TC[p.type]+'">'+esc((p.name||'？').slice(0,1))+'</span><input class="name" data-p="'+b+'.name" data-t="str" value="'+esc(p.name)+'" placeholder="名前" aria-label="名前">'+
       (st.people.length>1?'<button class="x" data-act="delPerson" data-i="'+i+'" aria-label="この人を消す">×</button>':'')+'</div>'+
+    '<div class="row types"><span class="two">'+Object.keys(TYPES).map(t=>'<button data-act="type" data-i="'+i+'" data-m="'+t+'" class="'+(p.type===t?'on':'')+'">'+TYPES[t]+'</button>').join('')+'</span></div>'+
     '<div class="row"><label class="l">生まれた年</label>'+inp(b+'.birthYear','int','y','年')+'</div>'+
-    '<div class="row"><label class="l">今ある金額</label>'+inp(b+'.initial','man','n','万円')+'</div>'+
+    '<div class="row"><label class="l">今ある金額（評価額）</label>'+inp(b+'.initial','man','n','万円')+'</div>'+
+    '<div class="row"><label class="l">そのうち積み立てた元本</label>'+inp(b+'.cost','mann','n','万円','同じ')+'</div>'+
+    (p.type==='nisa'||p.type==='kids'?'<div class="sec"><h3>'+TYPES[p.type]+'の枠</h3><div class="row"><label class="l">これまでに使った枠（買った元本）</label>'+inp(b+'.nisaUsed','man','n','万円')+'</div>'+
+      '<div class="row"><input type="checkbox" id="c'+i+'" data-p="'+b+'.cap" data-t="bool" data-r="1"'+(p.cap?' checked':'')+'><label for="c'+i+'" style="color:var(--ink);font-size:14px">枠が埋まったら積立を止める</label></div>'+
+      '<p class="note">'+(p.type==='kids'?'1年60万円・一生600万円まで（2027年から）。18歳になる年からは大人のNISAとして数えます。':'1年'+man(st.limits.annual)+'・一生'+man(st.limits.life)+'まで。')+'</p></div>':'')+
+    (p.type==='ideco'?'<p class="note">iDeCoは原則60歳まで引き出せません。NISAの枠には数えません。</p>':'')+
     '<div class="sec"><h3>つみたて</h3>'+p.plans.map((pl,j)=>{const q=b+'.plans.'+j;
       return '<div class="plan"><div class="row">'+inp(q+'.from','int','y','年')+'<label>から</label>'+inp(q+'.to','int','y','年')+'<label>まで</label>'+
         (p.plans.length>1?'<span style="flex:1"></span><button class="x" data-act="delPlan" data-i="'+i+'" data-j="'+j+'" aria-label="この行を消す">×</button>':'')+'</div>'+
@@ -421,28 +458,32 @@ function renderForm(){
       (w.on?'<div class="row">'+inp(b+'.withdraw.fromAge','int','s','歳')+'<label>から</label>'+inp(b+'.withdraw.toAge','int','s','歳')+'<label>まで</label></div>'+
         '<div class="row"><span class="two"><button data-act="mode" data-i="'+i+'" data-m="fixed" class="'+(w.mode==='fixed'?'on':'')+'">毎月決まった金額</button><button data-act="mode" data-i="'+i+'" data-m="rate" class="'+(w.mode==='rate'?'on':'')+'">残りの決まった割合</button></span></div>'+
         (w.mode==='fixed'?'<div class="row"><label class="l">毎月</label>'+inp(b+'.withdraw.monthly','man','n','万円')+'</div>'
-          :'<div class="row"><label class="l">1年に、残っている金額の</label>'+inp(b+'.withdraw.ratePct','num','s','%')+'</div>'):'')+'</div>'+
-    '<div class="sec"><h3>NISA</h3><div class="row"><label class="l">今ある金額のうち、NISAで買った分の元本</label>'+inp(b+'.nisaUsed','man','n','万円')+'</div></div>':'')+
-    '<button class="txt" data-act="more" data-i="'+i+'">'+(m?'くわしい設定をたたむ':'くわしく設定する（ボーナス・引き出し・使い始める）')+'</button></section>';
+          :'<div class="row"><label class="l">1年に、残っている金額の</label>'+inp(b+'.withdraw.ratePct','num','s','%')+'</div>'):'')+'</div>':'')+
+    '<button class="txt" data-act="more" data-i="'+i+'">'+(m?'くわしい設定をたたむ':'くわしく設定する（ボーナス・引き出し・使い始め）')+'</button></section>';
   }).join('');
   $('goal').innerHTML='<div class="row">'+inp('goal.year','int','y','年')+'<label>の終わりに、家族合計で</label></div><div class="row">'+inp('goal.amount','man','n','万円')+'<label>にしたい</label></div><div id="goalOut" class="goalout"></div>';
   $('settings').innerHTML='<div><h3 style="font-size:12px;letter-spacing:.06em;margin:0;color:var(--dim)">増え方の見込み（1年あたり）</h3>'+
     '<div class="row"><label>低め</label>'+inp('rates.0','num','s','%')+'<label>ふつう</label>'+inp('rates.1','num','s','%')+'<label>高め</label>'+inp('rates.2','num','s','%')+'</div>'+
     '<p class="note">低め＝あまり増えなかった場合、ふつう＝長い目で見た目安、高め＝うまくいった場合。どれになるかは誰にも分かりません。</p></div>'+
     '<div class="sec"><h3>物の値段の上がり方（1年あたり）</h3><div class="row">'+inp('inflation','num','s','%')+'<label>「今の価値で見る」で使います</label></div></div>'+
-    '<div class="sec"><h3>NISAの枠（1人あたり）</h3><div class="row"><label>1年</label>'+inp('limits.annual','man','n','万円')+'<label>一生</label>'+inp('limits.life','man','n','万円')+'</div>'+
+    '<div class="sec"><h3>大人のNISAの枠（1人あたり）</h3><div class="row"><label>1年</label>'+inp('limits.annual','man','n','万円')+'<label>一生</label>'+inp('limits.life','man','n','万円')+'</div>'+
     '<p class="note">18歳になる年から数えます。月10万円を超える分は成長投資枠（一生で1,200万円まで）を使います。売って空いた枠が翌年に戻る分は計算していません。</p></div>'+
     '<div class="sec"><h3>データ</h3><div class="row"><button class="btn" data-act="share">家族に送るリンクを作る</button></div><div class="row"><button class="btn" data-act="export">ファイルに書き出す</button><button class="btn" data-act="import">ファイルから読み込む</button></div><div class="row"><button class="btn" data-act="reset" style="color:var(--red)">最初の状態に戻す</button></div>'+
     '<p class="note" id="testOut"></p></div>';
   const bad=selfTest();$('testOut').textContent=bad.length?'計算の確認で問題が見つかりました: '+bad.join(' / '):'計算の確認: 問題なし';
 }
 
+// 見ている範囲（家族合計／区分／1口座）に入る口座の番号
+function viewIdx(){
+  const ix=[];st.people.forEach((p,i)=>{if(view==='all'||view==='t:'+p.type||view===p.id)ix.push(i)});return ix;
+}
+const typesIn=ps=>Object.keys(TYPES).filter(t=>ps.some(p=>p.type===t));
 function compute(){
-  if(view!=='all'&&!st.people.some(p=>p.id===view))view='all';
+  if(!viewIdx().length)view='all';
   const sims=st.rates.map(r=>simulate(st,r,{now:NOW}));
   const n=sims[0].years.length,df=st.real?deflators(n,NOW,st.inflation):null;
-  const idx=st.people.findIndex(p=>p.id===view);
-  const pick=(s,k)=>(idx<0?s.total:s.people[idx])[k].map((v,j)=>df?v/df[j]:v);
+  const ix=viewIdx();
+  const pick=(s,k)=>s.years.map((_,j)=>{const v=ix.reduce((a,i)=>a+s.people[i][k][j],0);return df?v/df[j]:v});
   R={sims:sims,df:df,years:sims[0].years,lo:pick(sims[0],'yBal'),mid:pick(sims[1],'yBal'),hi:pick(sims[2],'yBal'),pri:pick(sims[1],'yPri'),out:pick(sims[1],'yOut'),over:pick(sims[1],'yOver')};
   // 表示する期間
   let a=0,b=n-1;
@@ -453,7 +494,9 @@ function compute(){
   if(sel==null){let e=NOW.y;st.people.forEach(p=>p.plans.forEach(pl=>{if(pl.monthly>0||pl.bonusYearly>0)e=Math.max(e,pl.to)}));sel=e-NOW.y+1}
   sel=Math.max(Math.max(a,1),Math.min(b,sel));
 }
-const who=()=>view==='all'?st.people:st.people.filter(p=>p.id===view);
+const who=()=>viewIdx().map(i=>st.people[i]);
+// 同じ人（名前と生まれた年が同じ）の口座は、年齢の表示で1人にまとめる
+const heads=()=>[...new Map(who().map(p=>[p.name+'|'+p.birthYear,p])).values()];
 const yl=j=>j===0?'今':R.years[j]+'年';
 function renderRange(){
   const n=R.years.length,opts=[['all','全期間']];
@@ -568,12 +611,19 @@ function miles(){
   $('miles').innerHTML=out.slice(-7).map(o=>'<button class="mile'+(o[0]===sel?' on':'')+'" data-mile="'+o[0]+'"><small>'+R.years[o[0]]+'年・'+(R.years[o[0]]-p0.birthYear)+'歳</small><b>'+o[1]+'</b></button>').join('');
 }
 function readout(){
-  const yv=R.years[sel],ages=who().map(p=>(p.name||'（名前なし）')+' '+(yv-p.birthYear)+'歳').join('・');
-  $('sumHead').textContent=yv+'年の終わり（'+ages+'）'+(view==='all'&&st.people.length>1?'｜家族合計':'')+(st.real?'｜今の価値で':'');
+  const yv=R.years[sel],ages=heads().map(p=>(p.name||'（名前なし）')+' '+(yv-p.birthYear)+'歳').join('・');
+  $('sumHead').textContent=yv+'年の終わり（'+ages+'）'+(view==='all'&&st.people.length>1?'｜家族合計':view.slice(0,2)==='t:'?'｜'+TYPES[view.slice(2)]+'の合計':'')+(st.real?'｜今の価値で':'');
   roll(R.mid[sel]);plant(R.mid[sel]);
   $('sumSub').innerHTML='低めなら <b>'+man(R.lo[sel])+'</b>、高めなら <b>'+man(R.hi[sel])+'</b>';
-  const pri=R.pri[sel],gain=R.mid[sel]-pri;
-  let h='<div class="tile"><span>積み立てた元本</span><b>'+man(pri)+'</b></div>'+
+  const pri=R.pri[sel],gain=R.mid[sel]-pri,ps=who(),ts=typesIn(ps);
+  let h='';
+  if(ts.length>1){
+    const mid=R.sims[1],dv=R.df?R.df[sel]:1,tot=Math.max(1,R.mid[sel]);
+    const parts=ts.map(t=>{let v=0,c=0;st.people.forEach((p,i)=>{if(p.type===t&&ps.includes(p)){v+=mid.people[i].yBal[sel]/dv;c+=mid.people[i].yPri[sel]/dv}});return [t,v,c]});
+    h+='<div class="tile mix"><span>区分ごとの内訳（ふつう）</span><div class="mixbar">'+parts.map(q=>'<i style="width:'+(100*q[1]/tot).toFixed(2)+'%;background:'+TC[q[0]]+'"></i>').join('')+'</div><div class="mixlist">'+
+      parts.map(q=>'<span><i style="background:'+TC[q[0]]+'"></i>'+TYPES[q[0]]+' <b>'+man(q[1])+'</b><em>元本 '+man(q[2])+'</em></span>').join('')+'</div></div>';
+  }
+  h+='<div class="tile"><span>積み立てた元本</span><b>'+man(pri)+'</b></div>'+
     '<div class="tile"><span>増えた分（ふつう）</span><b style="color:var(--leaf)">'+(gain>=0?'+':'')+man(gain)+'</b>'+(pri>1?'<small>元本の'+(R.mid[sel]/pri).toFixed(2)+'倍</small>':'')+'</div>';
   if(R.out[sel]>0.5)h+='<div class="tile"><span>この年に使う金額</span><b>'+man(R.out[sel])+'</b><small>月あたり約'+man(R.out[sel]/12)+'</small></div>';
   else{let mo=0;who().forEach(p=>p.plans.forEach(pl=>{if(yv>=pl.from&&yv<=pl.to)mo+=pl.monthly+pl.bonusYearly/12}));h+='<div class="tile"><span>この年の積立</span><b>'+man(mo*12)+'</b><small>月あたり約'+man(mo)+'</small></div>'}
@@ -584,11 +634,12 @@ function readout(){
   document.querySelectorAll('#miles .mile').forEach(b=>b.classList.toggle('on',+b.dataset.mile===sel));
 }
 function table(){
-  const ps=who(),out=R.out.some(v=>v>0.5);
-  $('thead').innerHTML='<tr><th>年</th><th style="text-align:left">年齢</th><th>元本</th><th>低め</th><th>ふつう</th><th>高め</th>'+(out?'<th>使う金額</th>':'')+'</tr>';
+  const ps=heads(),all=who(),ts=typesIn(all),out=R.out.some(v=>v>0.5),mid=R.sims[1];
+  const by=(t,j)=>{let v=0;st.people.forEach((p,i)=>{if(p.type===t&&all.includes(p))v+=mid.people[i].yBal[j]});return R.df?v/R.df[j]:v};
+  $('thead').innerHTML='<tr><th>年</th><th style="text-align:left">年齢</th><th>元本</th><th>低め</th><th>ふつう</th><th>高め</th>'+(ts.length>1?ts.map(t=>'<th style="color:'+TC[t]+'">'+TYPES[t]+'</th>').join(''):'')+(out?'<th>使う金額</th>':'')+'</tr>';
   let h='';
   for(let j=Math.max(win.a,1);j<=win.b;j++){const yv=R.years[j];
-    h+='<tr data-j="'+j+'"><td>'+yv+'</td><td class="age">'+ps.map(p=>yv-p.birthYear).join('・')+'歳</td><td>'+man(R.pri[j])+'</td><td>'+man(R.lo[j])+'</td><td class="m">'+man(R.mid[j])+'</td><td>'+man(R.hi[j])+'</td>'+(out?'<td>'+(R.out[j]>0.5?man(R.out[j]):'')+'</td>':'')+'</tr>'}
+    h+='<tr data-j="'+j+'"><td>'+yv+'</td><td class="age">'+ps.map(p=>yv-p.birthYear).join('・')+'歳</td><td>'+man(R.pri[j])+'</td><td>'+man(R.lo[j])+'</td><td class="m">'+man(R.mid[j])+'</td><td>'+man(R.hi[j])+'</td>'+(ts.length>1?ts.map(t=>'<td>'+man(by(t,j))+'</td>').join(''):'')+(out?'<td>'+(R.out[j]>0.5?man(R.out[j]):'')+'</td>':'')+'</tr>'}
   $('tbody').innerHTML=h;
 }
 function messages(){
@@ -599,7 +650,10 @@ function messages(){
     else if(p.withdraw.on)h+='<div class="ok"><b>'+nm+'</b>：低めの場合でも'+p.withdraw.toAge+'歳まで残ります。</div>';
     const ov=mid.people[i].yOver,j=ov.findIndex(v=>v>0.5);
     if(j>0){const yv=mid.years[j],age=yv-p.birthYear;
-      h+='<div class="warn"><b>'+nm+'</b>：'+yv+'年'+(age<18?'（'+age+'歳）は、まだNISAを使えない年齢です。18歳になる年までの積立は課税口座になります':'から、NISAの枠を超える分があります。超える分は課税口座になります')+'（その部分は税金を引く前の金額です）。</div>'}
+      const why=p.type==='kids'&&age<18?(yv<KIDS.from?'は、まだこどもNISAが始まっていません（'+KIDS.from+'年から）。それまでの積立は課税口座になります':'から、こどもNISAの枠（1年60万円・一生600万円）を超える分があります。超える分は課税口座になります')
+        :age<18?'（'+age+'歳）は、まだNISAを使えない年齢です。18歳になる年までの積立は課税口座になります':'から、NISAの枠を超える分があります。超える分は課税口座になります';
+      h+='<div class="warn"><b>'+nm+'</b>：'+yv+'年'+why+'（その部分は税金を引く前の金額です）。「枠が埋まったら積立を止める」をオンにすると、枠の中だけで計算します。</div>'}
+    if(p.type==='ideco'&&((p.withdraw.on&&p.withdraw.fromAge<60)||p.lumps.some(l=>l.year-p.birthYear<60)))h+='<div class="warn"><b>'+nm+'</b>：iDeCoは原則60歳まで引き出せません。</div>';
   });
   $('msgs').innerHTML=h;
   let gh='';const g=st.goal;
@@ -612,7 +666,9 @@ function messages(){
   $('goalOut').innerHTML=gh;
 }
 function renderViews(){
-  $('views').innerHTML=st.people.length<2?'':[['all','家族合計']].concat(st.people.map(p=>[p.id,p.name||'（名前なし）'])).map(v=>'<button class="pill'+(v[0]===view?' on':'')+'" data-v="'+esc(v[0])+'">'+esc(v[1])+'</button>').join('');
+  const ts=typesIn(st.people),pill=(v,lab)=>'<button class="pill'+(v===view?' on':'')+'" data-v="'+esc(v)+'">'+lab+'</button>';
+  $('views').innerHTML=st.people.length<2?'':pill('all','家族合計')+(ts.length>1?ts.map(t=>pill('t:'+t,TYPES[t]+'だけ')).join(''):'')+
+    st.people.map(p=>pill(p.id,esc(p.name||'（名前なし）')+(ts.length>1?kind(p.type):''))).join('');
   $('realBtn').classList.toggle('on',st.real);$('realBtn').setAttribute('aria-checked',st.real);
 }
 function update(){compute();renderViews();renderRange();draw();table();miles();readout();syncQuick();messages()}
@@ -625,7 +681,7 @@ document.addEventListener('input',e=>{
     save();update();return}
   if(!p)return;
   const k=t.dataset.t;
-  setP(p,k==='bool'?t.checked:k==='str'?t.value.slice(0,20):k==='man'?Math.round(parseN(t.value)*10000):k==='int'?Math.round(parseN(t.value)):parseN(t.value));
+  setP(p,k==='bool'?t.checked:k==='str'?t.value.slice(0,20):k==='mann'?(t.value.trim()===''?null:Math.round(parseN(t.value)*10000)):k==='man'?Math.round(parseN(t.value)*10000):k==='int'?Math.round(parseN(t.value)):parseN(t.value));
   save();sel=null;
   if(t.dataset.r)all();else update();
 });
@@ -645,6 +701,7 @@ document.addEventListener('click',e=>{
   if(a==='more')more[p.id]=!more[p.id];
   else if(a==='step')setP(t.dataset.p,Math.max(0,getP(t.dataset.p)+(+t.dataset.d)));
   else if(a==='mode')p.withdraw.mode=t.dataset.m;
+  else if(a==='type'){p.type=t.dataset.m;if(p.type==='kids')p.cap=true}
   else if(a==='addPlan'){const l=p.plans[p.plans.length-1];if(p.plans.length>=12)return;p.plans.push({from:l.to+1,to:l.to+10,monthly:l.monthly,bonusYearly:l.bonusYearly})}
   else if(a==='delPlan')p.plans.splice(j,1);
   else if(a==='addLump'){if(p.lumps.length>=20)return;p.lumps.push({year:NOW.y+10,amount:1000000})}
@@ -662,7 +719,7 @@ document.addEventListener('click',e=>{
   else return;
   sel=null;save();all();
 });
-$('addPerson').onclick=()=>{if(st.people.length>=8)return;st.people.push(newPerson('',1990));sel=null;save();all()};
+$('addPerson').onclick=()=>{if(st.people.length>=12)return;st.people.push(newPerson('',1990));sel=null;save();all()};
 $('realBtn').onclick=()=>{st.real=!st.real;save();update()};
 const svg=$('chart');
 function pickX(e){const r=svg.getBoundingClientRect(),vx=(e.clientX-r.left)/r.width*G.W,a=win.a,b=win.b;sel=Math.max(Math.max(a,1),Math.min(b,Math.round(a+(vx-G.L)/(G.W-G.L-G.Rm)*(b-a))));draw();readout()}
