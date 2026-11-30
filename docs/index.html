@@ -282,6 +282,13 @@ tbody tr{transition:background .15s}
 .gbar{margin-top:10px;background:var(--card);border-radius:18px;padding:12px 14px;border:1px solid var(--line)}
 .gbh{display:flex;align-items:center;gap:6px;font-size:14.5px;flex-wrap:wrap}.gbh span.kind{color:#fff;margin-left:0;font-size:10.5px}.gbh span{margin-left:auto;font-size:13px;color:var(--dim)}
 .gtrack{height:20px;border-radius:99px;background:var(--field);border:1px solid var(--line);overflow:hidden;margin:8px 0 4px}.gtrack i{display:block;height:100%;border-radius:99px}
+.gtrack{display:flex}
+.hy{margin-top:8px}.hy em{font-style:normal;font-weight:700;font-size:13.5px}.hy .gtrack{margin:3px 0 2px;height:16px}.hy .gtrack i{border-radius:0}.hy span{font-size:12.5px;color:var(--dim)}.hy span b{color:var(--ink)}
+.pleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--dim);margin:6px 0 2px}.pleg i,.py li i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.py{margin-top:8px;background:var(--card);border-radius:18px;padding:10px 14px;border:1px solid var(--line)}
+.pyh{display:flex;justify-content:space-between;align-items:baseline;font-size:14.5px}.pyh small{font-size:11px;color:var(--dim);font-weight:600}.pyh span{font-size:13px;color:var(--dim)}.pyh span b{font:700 17px var(--num);color:var(--ink)}
+.py .gtrack{height:16px;margin:6px 0}.py .gtrack i{border-radius:0}
+.py ul{list-style:none;margin:0;padding:0}.py li{font-size:13px!important;line-height:1.9!important}.py li small{color:var(--dim);font-size:11.5px;margin-left:8px}
 .gbf{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim)}.gbf b{color:var(--ink)}
 .gsum h3{margin-bottom:6px}.gsum ul{margin:0;padding:0;list-style:none}.gsum li{padding:5px 0 5px 28px;position:relative}
 .gsum li::before{content:"✓";position:absolute;left:0;top:7px;width:20px;height:20px;border-radius:50%;background:var(--leaf);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;line-height:1}
@@ -467,7 +474,7 @@ const uid=()=>Math.random().toString(36).slice(2,8);
 const AV=['#2f9461','#c9792b','#4a7fc0','#a45fb3','#c2566a','#5a9aa0','#8a8f3a','#7a6cc4'];
 const TC={nisa:'#2f9461',ideco:'#4a7fc0',kids:'#d08a2e',tax:'#8a8f6a'};
 const kind=t=>'<span class="kind" style="background:'+TC[t]+'">'+TYPES[t]+'</span>';
-const newPerson=(name,by)=>({id:uid(),name:name,type:'nisa',birthYear:by,initial:0,cost:null,nisaUsed:0,cap:false,plans:[{from:NOW.y,to:NOW.y+19,monthly:30000,bonusYearly:0}],lumps:[],withdraw:{on:false,fromAge:65,toAge:95,mode:'fixed',monthly:100000,ratePct:4}});
+const newPerson=(name,by)=>({id:uid(),name:name,type:'nisa',birthYear:by,initial:0,cost:null,nisaUsed:0,cap:false,hist:[],plans:[{from:NOW.y,to:NOW.y+19,monthly:30000,bonusYearly:0}],lumps:[],withdraw:{on:false,fromAge:65,toAge:95,mode:'fixed',monthly:100000,ratePct:4}});
 const sample=()=>({version:1,rates:[2,4,6],inflation:2,real:false,limits:{annual:3600000,life:18000000},people:[newPerson('わたし',1990)],goal:{amount:0,year:NOW.y+20}});
 
 // 読み込んだデータの形と範囲を確かめる。おかしければ null
@@ -485,7 +492,7 @@ function norm(o){
       people:o.people.map(p=>{
         const w=p.withdraw||{};
         if(!Array.isArray(p.plans)||!p.plans.length||p.plans.length>12||(p.lumps&&(!Array.isArray(p.lumps)||p.lumps.length>20)))throw 0;
-        return {id:String(p.id||uid()).replace(/\W/g,'').slice(0,12)||uid(),name:String(p.name==null?'':p.name).slice(0,20),type:TYPES[p.type]?p.type:'nisa',birthYear:yr(p.birthYear),initial:yen(p.initial),cost:p.cost==null?null:yen(p.cost),nisaUsed:yen(p.nisaUsed||0),cap:!!p.cap,
+        return {id:String(p.id||uid()).replace(/\W/g,'').slice(0,12)||uid(),name:String(p.name==null?'':p.name).slice(0,20),type:TYPES[p.type]?p.type:'nisa',birthYear:yr(p.birthYear),initial:yen(p.initial),cost:p.cost==null?null:yen(p.cost),nisaUsed:yen(p.nisaUsed||0),cap:!!p.cap,hist:(Array.isArray(p.hist)?p.hist.slice(0,20):[]).map(x=>({year:yr(x.year),t:yen(x.t||0),g:yen(x.g||0)})),
           plans:p.plans.map(x=>({from:yr(x.from),to:yr(x.to),monthly:yen(x.monthly),bonusYearly:yen(x.bonusYearly||0)})),
           lumps:(p.lumps||[]).map(x=>({year:yr(x.year),amount:yen(x.amount)})),
           withdraw:{on:!!w.on,fromAge:Math.round(num(w.fromAge==null?65:w.fromAge,0,120)),toAge:Math.round(num(w.toAge==null?95:w.toAge,0,120)),mode:w.mode==='rate'?'rate':'fixed',monthly:yen(w.monthly||0),ratePct:num(w.ratePct==null?4:w.ratePct,0,30)}};
@@ -550,7 +557,11 @@ function renderForm(){
     '<div class="row"><label class="l">そのうち積み立てた元本</label>'+inp(b+'.cost','mann','n','万円','同じ')+'</div>'+
     (p.type==='nisa'||p.type==='kids'?'<div class="sec"><h3>'+TYPES[p.type]+'の枠</h3><div class="row"><label class="l">これまでに使った枠（買った元本）</label>'+inp(b+'.nisaUsed','man','n','万円')+'</div>'+
       '<div class="row"><input type="checkbox" id="c'+i+'" data-p="'+b+'.cap" data-t="bool" data-r="1"'+(p.cap?' checked':'')+'><label for="c'+i+'" style="color:var(--ink);font-size:14px">枠が埋まったら積立を止める</label></div>'+
-      '<p class="note">'+(p.type==='kids'?'1年60万円・一生600万円まで（2027年から）。18歳になる年からは大人のNISAに移り、使った枠は大人の一生1,800万円に含めて数えます。':'1年'+man(st.limits.annual)+'・一生'+man(st.limits.life)+'まで。')+'</p></div>':'')+
+      '<p class="note">'+(p.type==='kids'?'1年60万円・一生600万円まで（2027年から）。18歳になる年からは大人のNISAに移り、使った枠は大人の一生1,800万円に含めて数えます。':'1年'+man(st.limits.annual)+'・一生'+man(st.limits.life)+'まで。')+'</p>'+
+      (p.type==='nisa'?'<h3 style="margin-top:12px">これまでの内訳（ガイドに出ます）</h3>'+(p.hist||[]).map((h,j)=>{const q=b+'.hist.'+j;
+        return '<div class="plan"><div class="row">'+inp(q+'.year','int','y','年')+'<label>に入れた分</label><span style="flex:1"></span><button class="x" data-act="delHist" data-i="'+i+'" data-j="'+j+'" aria-label="この行を消す">×</button></div>'+
+          '<div class="row"><label class="l">つみたて投資枠</label>'+inp(q+'.t','man','n','万円')+'</div><div class="row"><label class="l">成長投資枠</label>'+inp(q+'.g','man','n','万円')+'</div></div>'}).join('')+
+        '<button class="txt" data-act="addHist" data-i="'+i+'">＋ 年を足す</button>':'')+'</div>':'')+
     (p.type==='ideco'?'<p class="note">iDeCoは原則60歳まで引き出せません。NISAの枠には数えません。</p>':'')+
     '<div class="sec"><h3>つみたて</h3>'+p.plans.map((pl,j)=>{const q=b+'.plans.'+j;
       return '<div class="plan"><div class="row">'+inp(q+'.from','int','y','年')+'<label>から</label>'+inp(q+'.to','int','y','年')+'<label>まで</label>'+
@@ -820,6 +831,11 @@ function guide(){
     T(22,144,'今')+T(292,144,'ずっと先')+T(96,134,'下がる年もある','fs',' style="fill:'+B+';font-weight:700"')+T(220,22,'ならすと 上がっていく','fs',' style="fill:'+G+';font-weight:700"'),'上がったり下がったりしながら、ならすと増える');
   // ③ 1年の箱と一生の箱
   let jar='';for(let i=0;i<5;i++){const x=14+i*60;jar+='<rect x="'+x+'" y="20" width="52" height="64" rx="12" fill="'+G+'" opacity="'+(.45+i*.13)+'"/><rect x="'+(x+14)+'" y="12" width="24" height="10" rx="4" fill="#c98742"/>'+T(x+26,50,'360','fw',' style="font-size:15px"')+T(x+26,66,'万円','fw',' style="font-size:10px"')+T(x+26,102,(i+1)+'年目')}
+  const f3a=fig('0 0 320 134',
+    '<rect x="8" y="10" width="104" height="62" rx="16" fill="'+G+'"/>'+T(60,34,'つみたて投資枠','fw',' style="font-size:12.5px"')+T(60,58,'120万円','fw',' style="font-size:18px"')+
+    '<rect x="118" y="10" width="194" height="62" rx="16" fill="'+G+'" opacity=".6"/>'+T(215,34,'成長投資枠','fw',' style="font-size:12.5px"')+T(215,58,'240万円','fw',' style="font-size:18px"')+
+    T(60,88,'毎月コツコツ')+T(60,103,'月10万円まで')+T(215,88,'すきな時に')+T(215,103,'まとめて入れてもOK')+
+    '<rect x="90" y="112" width="140" height="18" rx="9" fill="'+Y+'"/>'+T(160,125,'あわせて 1年 360万円','ft',' style="font-size:11.5px;fill:#5a4300"'),'つみたて投資枠120万円と成長投資枠240万円で1年360万円');
   const f3=fig('0 0 320 132',jar+'<path d="M300 8v-0" />'+'<rect x="60" y="112" width="200" height="18" rx="9" fill="'+Y+'"/>'+T(160,125,'5つで 1,800万円。これで満タン','ft',' style="font-size:11.5px;fill:#5a4300"'),'360万円のびんが5つで1,800万円');
   // ④ わが家の顔
   const adults=st.people.filter(p=>p.type==='nisa'),kidsP=st.people.filter(p=>p.type==='kids');
@@ -853,15 +869,44 @@ function guide(){
       '<div class="gtrack"><i style="width:'+(pct>0?Math.max(pct,4):0)+'%;background:linear-gradient(90deg,'+col+'99,'+col+')"></i></div>'+
       '<div class="gbf"><span>入れた分 <b>'+man(used)+'</b></span><span>満タンまで あと <b>'+man(Math.max(0,cap-used))+'</b></span></div><p class="note">📅 '+pl+'</p></div>';
   }).join('');
+  // これまでの内訳（つみたて投資枠・成長投資枠）
+  const m0=v=>man(v).replace('円','');
+  const hist=adults.map(p=>{
+    const h=(p.hist||[]).filter(x=>x.t+x.g>0).sort((a,b)=>a.year-b.year);
+    if(!h.length)return '<div class="gbar"><div class="gbh"><b>'+esc(p.name)+'</b></div><p class="note">入力タブの「これまでの内訳」に年ごとの金額を入れると、ここに出ます。</p></div>';
+    const sum=h.reduce((a,x)=>a+x.t+x.g,0),st2=h.reduce((a,x)=>a+x.t,0),sg=sum-st2;
+    return '<div class="gbar"><div class="gbh"><b>'+esc(p.name)+'</b><span>合計 <b>'+man(sum)+'</b></span></div>'+
+      h.map(x=>'<div class="hy"><em>'+x.year+'年</em><div class="gtrack"><i style="width:'+Math.min(100,x.t/lim.annual*100)+'%;background:'+G+'"></i><i style="width:'+Math.min(100,x.g/lim.annual*100)+'%;background:'+G+'99"></i></div><span>つみたて <b>'+m0(x.t)+'</b>＋成長 <b>'+m0(x.g)+'</b>＝<b>'+man(x.t+x.g)+'</b></span></div>').join('')+
+      '<p class="note">つみたて投資枠 '+man(st2)+'、成長投資枠 '+man(sg)+(Math.abs(sum-(p.nisaUsed||0))>5000?'。入力の「使った枠」（'+man(p.nisaUsed||0)+'）と合っていません':'')+'</p></div>';
+  }).join('');
+  // これからの計画（年ごとに入れる金額）
+  let plan='';{
+    const pal={nisa:[G,'#7bd49f','#1f6b46'],kids:[K,'#f0b06a','#f6cf9a','#c9742a'],ideco:[B,'#8fbbe6'],tax:[V,'#b9a8ea']},cnt={};const accs=st.people.map((p,i)=>{const k=cnt[p.type]=(cnt[p.type]||0)+1,a=pal[p.type];return {p:p,i:i,col:a[(k-1)%a.length]}});
+    let endY=NOW.y;st.people.forEach(p=>{if(p.type!=='ideco')p.plans.forEach(q=>{if(q.monthly>0)endY=Math.max(endY,q.to)})});endY=Math.min(endY,NOW.y+14);
+    const rows=[];let mx=1;
+    for(let j=1;j<S.years.length&&S.years[j]<=endY;j++){const y=S.years[j];
+      const parts=accs.map(a=>{const s=S.people[a.i],v=Math.max(0,Math.round(s.yPri[j]-s.yPri[j-1]+(s.yOut[j]||0)));let t=0;
+        if(a.p.type==='nisa'){const hy=(a.p.hist||[]).find(x=>x.year===y);t=Math.min(v,y===NOW.y?Math.max(0,Math.min(100000*(12-NOW.m),1200000-(hy?hy.t:0))):1200000)}
+        return {a:a,v:v,t:t}}).filter(x=>x.v>0);
+      const tot=parts.reduce((a,x)=>a+x.v,0);if(tot>0){const key=y===NOW.y?'now':parts.map(x=>x.a.i+':'+x.v+':'+x.t).join('|'),l=rows[rows.length-1];if(l&&l.key===key&&l.y2===y-1)l.y2=y;else rows.push({y:y,y2:y,key:key,parts:parts,tot:tot});mx=Math.max(mx,tot)}}
+    if(rows.length){
+      plan='<div class="pleg">'+accs.filter(a=>rows.some(r=>r.parts.some(x=>x.a===a))).map(a=>'<span><i style="background:'+a.col+'"></i>'+esc(a.p.name)+(a.p.type==='nisa'?'':'（'+TYPES[a.p.type]+'）')+'</span>').join('')+'</div>'+
+        rows.map(r=>'<div class="py"><div class="pyh"><b>'+(r.y2>r.y?r.y+'〜'+r.y2+'年<small>（'+(r.y2-r.y+1)+'年間）</small>':r.y+'年')+(r.y===NOW.y?'<small>（残りの月）</small>':'')+'</b><span>'+(r.y2>r.y?'1年に ':'合計 ')+'<b>'+man(r.tot)+'</b></span></div><div class="gtrack">'+r.parts.map(x=>'<i style="width:'+(x.v/mx*100)+'%;background:'+x.a.col+'"></i>').join('')+'</div>'+
+          '<ul>'+r.parts.map(x=>'<li><i style="background:'+x.a.col+'"></i>'+esc(x.a.p.name)+(x.a.p.type==='ideco'?'（iDeCo）':'')+' <b>'+man(x.v)+'</b>'+(x.a.p.type==='nisa'?'<small>つみたて'+m0(x.t)+(x.v-x.t>0?'＋成長'+m0(x.v-x.t):'')+'</small>':'<small>月'+m0(Math.round(x.v/(r.y===NOW.y?Math.max(1,12-NOW.m):12)))+'ずつ</small>')+'</li>').join('')+'</ul></div>').join('')+
+        '<p class="note">入力した積立の計画から計算しています。枠が満タンになった人は、その年で止まります。iDeCoはこの先も続きます。</p>';
+    }
+  }
   const kidsM=kidsP.reduce((a,p)=>a+((p.plans.find(q=>q.from<=KIDS.from&&q.to>=KIDS.from)||{}).monthly||0),0);
   $('gBody').innerHTML=
   '<section class="ghero"><div class="ghm">'+mas()+'</div><div><b>よくわかる 積み立てガイド</b><p>3分で読めます。むずかしい計算はなし！</p></div><div class="ghc"><span>🌱 NISAはお金を育てる箱</span><span>👩 大人は1,800万円まで</span><span>🧒 子どもは600万円まで</span></div></section>'+
   c(1,G,'NISAってなに？',say('<b>お金を育てる箱</b>だよ。入れておくと、お金が少しずつ育ちやすいんだ。')+f1+pt('育って増えた分には、<b>税金がかかりません。</b>'))+
   c(2,B,'ずっと増えるの？',say('晴れの年も、雨の年もあるよ。','o')+f2+pt('<b>下がる年もあります。</b>でも長く置くと、ならして増えやすい。だから<b>すぐ使うお金は入れません。</b>'))+
-  c(3,G,'大人のNISA',say('箱には大きさがあるよ。1年に入れられるのは、びん1つ分。')+f3+facts([['1年で','360万円','毎月の分120万＋別枠240万'],['一生で','1,800万円','早い人は5年で満タン'],['引き出し','いつでもOK','売った分は次の年にまた入れられる']]))+
+  c(3,G,'大人のNISA',say('1年の箱は、2つの部屋に分かれているよ。')+f3a+'<p class="gsub">これを毎年くり返すと…</p>'+f3+facts([['1年で','360万円','つみたて120万＋成長240万'],['一生で','1,800万円','早い人は5年で満タン。成長投資枠は1,200万円まで'],['引き出し','いつでもOK','売った分は次の年にまた入れられる']]))+
   c(4,K,'こどもNISA <small>2027年1月から</small>',say('子ども用の小さな箱ができるよ。親が子どもの名前で積み立てるんだ。')+facts([['1年で','60万円','月5万円ずつ'],['一生で','600万円','10年で満タン']])+(n?'<p class="gsub">わが家で使える箱</p>'+fig('0 0 320 120',fam,'わが家の人数と枠')+pt('あわせて <b class="big">'+man(total)+'</b> まで入れられます。'):''))+
   c(5,P,'子どものお金は、いつ使える？',say('子どもの箱には、かぎがかかっているよ。','o')+f5+pt('<b>12歳から</b>は、子どものために使うなら引き出せます。<br>子どもが紙に「いいよ」と書いて、親が証券会社に申し出ます。<br>それ以外で引き出すと、税金がかかります。')+f5b)+
   c(6,V,'わが家の考え方',say('お金を残すためじゃなくて、<b>お金の勉強のため</b>だよ。')+'<div class="steps"><div><i>💰</i><p><b>18歳でいきなり渡さない</b><small>大金を上手に使うのはむずかしいから</small></p></div><div><i>🗣️</i><p><b>使い道を子どもと相談する</b><small>一度お金に戻して、一緒に考える</small></p></div><div><i>🎓</i><p><b>大学の費用などに使う</b><small>子どもの未来のために</small></p></div><div><i>🤝</i><p><b>むりのない金額にする</b><small>引き出しにくいお金なので、毎月払い続けられる額で</small></p></div></div>')+
+  (hist?c('★',G,'これまでに入れた分',say('どの部屋に、いくら入れてきたかな？')+hist):'')+
+  (plan?c('▶',B,'これからの計画',say('この先、毎年いくら入れていくかの予定だよ。')+plan):'')+
   (bars?c(7,G,'わが家の今 <small>「'+esc(cur().name)+'」</small>',say('棒が右はしまで行ったら、その人の箱は満タン！')+bars+(kidsM?pt('こどもNISAは'+KIDS.from+'年から、'+kidsP.length+'人で<b>月'+man(kidsM)+'</b>。<b>児童手当</b>をここに回す予定です。'):'')+'<p class="note">「満タンになる年」は、入力した計画どおりに積み立てた場合です。</p>'):'')+
   c(8,'#93a096','iDeCoは？',say('老後のための別の積立だよ。60歳まで引き出せないから、今はいったん置いておこう。'))+
   '<section class="card gd gsum" style="--tint:'+Y+'"><h3>🌟 まとめ</h3><ul><li>NISAは<b>お金を育てる箱</b>。下がる年もあるけど、長く置くと育ちやすい</li><li>大人は<b>一生で1,800万円</b>、子どもは<b>600万円</b>まで</li><li>大人はいつでも引き出せる。<b>子どもは12歳までかぎつき</b></li><li>子どもの分は、<b>お金の勉強</b>のために使う</li></ul></section>'+
@@ -907,6 +952,8 @@ document.addEventListener('click',e=>{
   else if(a==='type'){p.type=t.dataset.m;if(p.type==='kids')p.cap=true}
   else if(a==='addPlan'){const l=p.plans[p.plans.length-1];if(p.plans.length>=12)return;p.plans.push({from:l.to+1,to:l.to+10,monthly:l.monthly,bonusYearly:l.bonusYearly})}
   else if(a==='delPlan')p.plans.splice(j,1);
+  else if(a==='addHist'){p.hist=p.hist||[];if(p.hist.length>=20)return;const l=p.hist[p.hist.length-1];p.hist.push({year:l?l.year+1:NOW.y,t:0,g:0})}
+  else if(a==='delHist')p.hist.splice(j,1);
   else if(a==='addLump'){if(p.lumps.length>=20)return;p.lumps.push({year:NOW.y+10,amount:1000000})}
   else if(a==='delLump')p.lumps.splice(j,1);
   else if(a==='delPerson'){if(!confirm((p.name||'この人')+' を消しますか？'))return;st.people.splice(i,1)}
