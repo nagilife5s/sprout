@@ -247,27 +247,47 @@ tbody tr{transition:background .15s}
 }
 /* ガイド */
 .guide{display:none}
-.gd h3{font-size:16px;margin:0 0 6px}
-.gd p,.gd li{font-size:14px;line-height:1.8;margin:0}
-.gd ul{margin:4px 0 0;padding-left:1.2em}
-.gd .num{font:700 15px/1.3 var(--num)}
-.gd .hl{background:var(--field);border-radius:12px;padding:10px 12px;margin-top:8px}
-.gd .warn{border-left:4px solid var(--amber);padding-left:10px}
-.gd table{width:100%;font-size:13px}
-.gd .fig{width:100%;max-width:420px;display:block;margin:10px auto 4px;font-family:var(--num)}
-.fig .fb{fill:var(--field);stroke:var(--line);stroke-width:2}
+.ghero{border-radius:26px;padding:18px 16px;background:radial-gradient(130% 90% at 100% 0%,#2f7354 0%,#1c4a37 40%,#0f2a1f 100%);color:#f1f7f2;display:grid;grid-template-columns:64px 1fr;gap:6px 12px;align-items:center;box-shadow:0 14px 34px #0f2a1f44}
+.ghm svg{width:64px;height:64px;display:block;animation:sway 4s ease-in-out infinite;transform-origin:50% 90%}
+.ghero b{font:700 19px/1.35 var(--num)}.ghero p{margin:2px 0 0;font-size:13px;color:#cfe3d6}
+.ghc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ghc span{background:#ffffff1c;border:1px solid #ffffff2e;border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:600}
+.gd{--tint:var(--leaf);border-radius:26px;padding:18px 16px;background:color-mix(in srgb,var(--tint) 9%,var(--card));border-color:color-mix(in srgb,var(--tint) 30%,var(--line))}
+.gh{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.gn{flex:none;width:32px;height:32px;border-radius:50%;background:var(--tint);color:#fff;font:700 16px/1 var(--num);font-style:normal;display:grid;place-items:center;box-shadow:0 3px 8px color-mix(in srgb,var(--tint) 45%,transparent)}
+.gd h3{font-family:var(--num);font-size:18px;font-weight:800;line-height:1.35;margin:0;color:var(--ink);letter-spacing:0}.gd h3 small{font-size:12px;color:var(--dim);font-weight:600;margin-left:4px}
+.gd p,.gd li{font-size:14.5px;line-height:1.8;margin:0}
+.say{display:flex;gap:8px;align-items:flex-end;margin:10px 0 6px}
+.say svg{flex:none;width:46px;height:46px}
+.say p{background:var(--card);border:2px solid color-mix(in srgb,var(--tint) 55%,var(--line));border-radius:18px 18px 18px 5px;padding:9px 13px;font-size:14.5px;line-height:1.65}
+.pt{background:color-mix(in srgb,#f2c94c 22%,var(--card));border-radius:16px;padding:10px 14px 11px;margin-top:10px;font-size:14.5px;line-height:1.75}
+.pt small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--amber)}
+.pt .big{font:700 24px/1.2 var(--num);color:var(--tint)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.fact{background:var(--card);border:1px solid color-mix(in srgb,var(--tint) 30%,var(--line));border-radius:18px;padding:10px 8px;text-align:center}
+.fact:nth-child(3):last-child{grid-column:1/-1}
+.fact small{display:block;font-size:11.5px;color:var(--dim);font-weight:600}
+.fact b{display:block;font:700 22px/1.3 var(--num);color:var(--tint)}
+.fact span{display:block;font-size:11px;color:var(--dim);line-height:1.45}
+.gsub{font-weight:700;margin-top:14px!important;text-align:center}
+.gd .fig{width:100%;max-width:440px;display:block;margin:10px auto 2px;font-family:var(--num)}
+.fig .fb{fill:var(--card);stroke:var(--line);stroke-width:2}
 .fig .ft{fill:var(--ink);font-size:13px;font-weight:700}
 .fig .fs{fill:var(--dim);font-size:11.5px}
-.fig .fw{fill:#fff;font-size:12px;font-weight:700}
-.gbar{margin-top:12px}
-.gbh{display:flex;align-items:center;gap:6px;font-size:14px}.gbh span.kind{color:#fff;margin-left:0;font-size:10.5px}.gbh span{margin-left:auto;font-size:13px;color:var(--dim)}
-.gtrack{height:14px;border-radius:99px;background:var(--field);border:1px solid var(--line);overflow:hidden;margin:6px 0 3px}.gtrack i{display:block;height:100%;border-radius:99px}
-.gbf{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim)}
-.gd h3{font-size:17px}
-.gd .src{font-size:11.5px;color:var(--faint)}
+.fig .fw{fill:#fff;font-size:11.5px;font-weight:700}
+.steps{display:grid;gap:8px;margin-top:8px}
+.steps div{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--tint) 28%,var(--line))}
+.steps i{font-style:normal;font-size:26px;flex:none}
+.steps p{line-height:1.5}.steps small{display:block;font-size:12px;color:var(--dim)}
+.gbar{margin-top:10px;background:var(--card);border-radius:18px;padding:12px 14px;border:1px solid var(--line)}
+.gbh{display:flex;align-items:center;gap:6px;font-size:14.5px;flex-wrap:wrap}.gbh span.kind{color:#fff;margin-left:0;font-size:10.5px}.gbh span{margin-left:auto;font-size:13px;color:var(--dim)}
+.gtrack{height:20px;border-radius:99px;background:var(--field);border:1px solid var(--line);overflow:hidden;margin:8px 0 4px}.gtrack i{display:block;height:100%;border-radius:99px}
+.gbf{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim)}.gbf b{color:var(--ink)}
+.gsum h3{margin-bottom:6px}.gsum ul{margin:0;padding:0;list-style:none}.gsum li{padding:5px 0 5px 28px;position:relative}
+.gsum li::before{content:"✓";position:absolute;left:0;top:7px;width:20px;height:20px;border-radius:50%;background:var(--leaf);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;line-height:1}
 .gbtn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;font-size:12.5px;color:var(--leaf);font-weight:600}
 @media(max-width:959px){body[data-t=guide] .guide{display:flex!important;flex-direction:column;gap:14px;padding-bottom:90px}.gbtn{display:none}}
-@media(min-width:960px){body.g .main{display:none}body.g .guide{display:flex;flex-direction:column;gap:16px;overflow-y:auto;padding:26px 34px 48px 30px;max-width:820px}}
+@media(min-width:960px){body.g .main{display:none}body.g .guide{display:flex;flex-direction:column;gap:16px;overflow-y:auto;padding:26px 34px 48px 30px}body.g .guide>*{max-width:760px;width:100%;flex:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <body data-t="view">
@@ -766,65 +786,85 @@ function renderViews(){
 function update(){compute();renderViews();renderRange();draw();table();miles();readout();syncQuick();messages();guide()}
 // 積み立てガイド。制度の説明は一般論だけを書き、家族の数字は今のシナリオ（暗号化して保存）から計算して出す
 function guide(){
-  const c=(h,b,cl)=>'<section class="card gd'+(cl?' '+cl:'')+'"><h3>'+h+'</h3>'+b+'</section>';
+  const G='#2f9461',K='#e08a3c',B='#4a8fd0',Y='#f2c94c',P='#e77f98',V='#8d74d6';
+  const T=(x,y,s,c,o)=>'<text x="'+x+'" y="'+y+'" class="'+(c||'fs')+'" text-anchor="middle"'+(o||'')+'>'+s+'</text>';
   const fig=(vb,inner,lab)=>'<svg class="fig" viewBox="'+vb+'" role="img" aria-label="'+lab+'">'+inner+'</svg>';
-  const T=(x,y,s,o)=>'<text x="'+x+'" y="'+y+'"'+(o||'')+'>'+s+'</text>';
-  const G='#2f9461',K='#d08a2e',B='#4a7fc0',Y='#f2d27a';
+  // 芽のキャラクター
+  const mas=(mood)=>'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 21v-9" stroke="#2f9461" stroke-width="3" stroke-linecap="round"/><path d="M24 15c0-6-4-9-10-9 0 6 4 9 10 9z" fill="#5fc48d"/><path d="M24 13c0-7 5-10 12-10 0 7-5 10-12 10z" fill="#b6e06a"/><ellipse cx="24" cy="32" rx="15" ry="13" fill="#f8e6b8" stroke="#dcb968" stroke-width="1.5"/><circle cx="19" cy="31" r="1.9" fill="#3a2a1a"/><circle cx="29" cy="31" r="1.9" fill="#3a2a1a"/><circle cx="15.500" cy="35" r="2.400" fill="#f5a6a0" opacity=".75"/><circle cx="32.500" cy="35" r="2.400" fill="#f5a6a0" opacity=".75"/>'+(mood==='o'?'<ellipse cx="24" cy="36.500" rx="2.200" ry="2.600" fill="#3a2a1a"/>':'<path d="M20.500 35.500q3.500 3.500 7 0" fill="none" stroke="#3a2a1a" stroke-width="1.600" stroke-linecap="round"/>')+'</svg>';
+  const say=(t,mood)=>'<div class="say">'+mas(mood)+'<p>'+t+'</p></div>';
+  const pt=t=>'<div class="pt"><small>ここがポイント</small>'+t+'</div>';
+  const facts=a=>'<div class="facts">'+a.map(f=>'<div class="fact"><small>'+f[0]+'</small><b>'+f[1]+'</b>'+(f[2]?'<span>'+f[2]+'</span>':'')+'</div>').join('')+'</div>';
+  const c=(n,tint,h,b)=>'<section class="card gd" style="--tint:'+tint+'"><div class="gh"><i class="gn">'+n+'</i><h3>'+h+'</h3></div>'+b+'</section>';
+  const coin=(x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+Y+'" stroke="#d9a520" stroke-width="1.5"/><text x="'+x+'" y="'+(y+r*.38)+'" text-anchor="middle" style="font-size:'+(r*1.1)+'px;font-weight:700;fill:#a87908">¥</text>';
+  const star=(x,y,s)=>'<path transform="translate('+x+' '+y+') scale('+s+')" d="M0-6L1.500-1.500 6 0 1.500 1.500 0 6-1.500 1.500-6 0-1.500-1.500z" fill="'+Y+'"/>';
   const S=R.sims[1],lim=st.limits;
-  // 1. 貯金箱の絵：金庫・郵便局はそのまま、NISAは芽が育つ
-  const coins=(x,n,col)=>{let s='';for(let i=0;i<n;i++)s+='<ellipse cx="'+x+'" cy="'+(112-i*9)+'" rx="22" ry="6" fill="'+col+'" stroke="#0003"/>';return s};
-  const f1=fig('0 0 320 176',
-    '<rect x="20" y="40" width="120" height="90" rx="14" class="fb"/>'+T(80,30,'金庫・ふつうの貯金',' class="ft" text-anchor="middle"')+coins(80,5,Y)+T(80,150,'10万円は',' class="fs" text-anchor="middle"')+T(80,166,'1年後も10万円',' class="fs" text-anchor="middle"')+
-    '<rect x="180" y="40" width="120" height="90" rx="14" class="fb" style="stroke:'+G+'"/>'+T(240,30,'NISA',' class="ft" text-anchor="middle" style="fill:'+G+'"')+coins(240,6,Y)+
-    '<path d="M240 66v-16" stroke="'+G+'" stroke-width="3" stroke-linecap="round"/><path d="M240 56c0-9-6-14-15-14 0 9 6 14 15 14z" fill="#5fc48d"/><path d="M240 52c0-10 7-16 17-16 0 10-7 16-17 16z" fill="#b6e06a"/>'+
-    T(240,150,'10万円が',' class="fs" text-anchor="middle"')+T(240,166,'1年後 10万5千円くらいに',' class="fs" text-anchor="middle" style="fill:'+G+';font-weight:700"'),'金庫とNISAのくらべ');
-  // 2. 増え方は波がある
-  const f2=fig('0 0 320 110','<polyline points="10,90 40,80 70,86 100,66 130,72 160,50 190,62 220,40 250,46 280,24 310,18" fill="none" stroke="'+G+'" stroke-width="3" stroke-linejoin="round"/>'+
-    '<line x1="10" y1="92" x2="310" y2="18" stroke="#93a096" stroke-dasharray="5 5"/>'+T(16,106,'今',' class="fs"')+T(304,106,'何年も先',' class="fs" text-anchor="end"')+T(118,96,'下がる年もある',' class="fs" style="fill:#c2473d"')+T(200,22,'ならすと増えていく',' class="fs"'),'上がったり下がったりしながら増える線');
-  // 3. 大人のNISA：1年の箱と5年の箱
-  let yrs='';for(let i=0;i<5;i++){const x=12+i*61;yrs+='<rect x="'+x+'" y="74" width="56" height="20" rx="4" fill="'+G+'" opacity=".55"/><rect x="'+x+'" y="94" width="56" height="40" rx="4" fill="'+G+'"/>'+T(x+28,150,(i+1)+'年目',' class="fs" text-anchor="middle"')}
-  const f3=fig('0 0 320 160',T(10,18,'1年の箱 ＝ 360万円まで',' class="ft"')+
-    '<rect x="10" y="28" width="100" height="22" rx="5" fill="'+G+'"/>'+T(60,44,'毎月の分 120万',' class="fw" text-anchor="middle"')+
-    '<rect x="114" y="28" width="196" height="22" rx="5" fill="'+G+'" opacity=".55"/>'+T(212,44,'別枠 240万',' class="fw" text-anchor="middle"')+
-    T(10,68,'一生の箱 ＝ 1,800万円まで（5年分）',' class="ft"')+yrs,'NISAの1年の枠と一生の枠');
-  // 4. 子どもの年齢の道
-  const f4=fig('0 0 320 150',
-    '<line x1="20" y1="70" x2="300" y2="70" stroke="#93a096" stroke-width="3"/>'+
-    '<rect x="20" y="58" width="150" height="24" rx="12" fill="'+K+'" opacity=".25"/><rect x="170" y="58" width="80" height="24" rx="12" fill="'+K+'" opacity=".55"/><rect x="250" y="58" width="50" height="24" rx="12" fill="'+G+'"/>'+
-    T(20,104,'0歳',' class="fs"')+T(170,104,'12歳',' class="fs" text-anchor="middle"')+T(250,104,'18歳',' class="fs" text-anchor="middle"')+
-    '<g transform="translate(84 30)"><rect x="-9" y="0" width="18" height="14" rx="3" fill="'+K+'"/><path d="M-5 0v-4a5 5 0 0 1 10 0v4" fill="none" stroke="'+K+'" stroke-width="2.5"/></g>'+T(95,22,'',' ')+
-    T(95,126,'ほぼ引き出せない',' class="fs" text-anchor="middle"')+T(210,126,'条件つきで',' class="fs" text-anchor="middle"')+T(210,142,'引き出せる',' class="fs" text-anchor="middle"')+T(285,126,'大人の',' class="fs" text-anchor="middle" style="fill:'+G+'"')+T(285,142,'NISAへ',' class="fs" text-anchor="middle" style="fill:'+G+'"'),'子どもの年齢ごとの引き出しやすさ');
-  // 5. 600万は1800万の中
-  const f5=fig('0 0 320 90','<rect x="10" y="30" width="300" height="30" rx="8" class="fb"/><rect x="10" y="30" width="100" height="30" rx="8" fill="'+K+'"/>'+
-    T(60,50,'子どもの時 600万',' class="fw" text-anchor="middle"')+T(210,50,'大人になってから 1,200万',' class="ft" text-anchor="middle"')+T(160,20,'1人の一生の箱 1,800万円',' class="ft" text-anchor="middle"')+T(160,82,'子どもの時に入れた分も、同じ箱に数える',' class="fs" text-anchor="middle"'),'子どもの600万円は大人の1800万円の中');
-  // 6. わが家の箱（人のアイコン）
+  // ① ぶたの貯金箱 と 育つ鉢植え
+  const f1=fig('0 0 320 200',
+    '<rect x="8" y="8" width="146" height="184" rx="20" class="fb"/><rect x="166" y="8" width="146" height="184" rx="20" class="fb" style="stroke:'+G+';stroke-width:2.5"/>'+
+    T(81,32,'ふつうの貯金','ft')+T(239,32,'NISA','ft',' style="fill:'+G+'"')+
+    coin(81,58,9)+
+    '<path d="M44 78l-4-13 14 6z M118 78l4-13-14 6z" fill="#f4a9b6"/><ellipse cx="81" cy="104" rx="44" ry="33" fill="#f9c7cf" stroke="#e79aa8" stroke-width="2"/><rect x="70" y="74" width="22" height="5" rx="2.500" fill="#c9768a"/>'+
+    '<rect x="54" y="130" width="11" height="14" rx="4" fill="#f4a9b6"/><rect x="97" y="130" width="11" height="14" rx="4" fill="#f4a9b6"/>'+
+    '<ellipse cx="81" cy="110" rx="13" ry="9.500" fill="#f4a9b6"/><circle cx="76.500" cy="110" r="2" fill="#c9768a"/><circle cx="85.500" cy="110" r="2" fill="#c9768a"/><circle cx="64" cy="96" r="2.600" fill="#3a2a1a"/><circle cx="98" cy="96" r="2.600" fill="#3a2a1a"/><circle cx="54" cy="108" r="4" fill="#f5a6a0" opacity=".7"/><circle cx="108" cy="108" r="4" fill="#f5a6a0" opacity=".7"/>'+
+    T(81,164,'10万円 → 10万円','ft')+'<rect x="51" y="171" width="60" height="16" rx="8" fill="#93a096"/>'+T(81,183,'そのまま','fw')+
+    '<path d="M214 150h50l-6 -26h-38z" fill="#e0a25a"/><rect x="210" y="118" width="58" height="9" rx="4" fill="#c98742"/><path d="M239 118V84" stroke="'+G+'" stroke-width="4" stroke-linecap="round"/>'+
+    '<circle cx="222" cy="78" r="17" fill="#5fc48d"/><circle cx="256" cy="78" r="17" fill="#5fc48d"/><circle cx="239" cy="62" r="19" fill="#7bd49f"/>'+coin(224,80,7)+coin(254,78,7)+coin(239,60,8)+star(204,56,1)+star(278,52,1.300)+star(270,100,.8)+
+    T(239,164,'10万円 → 10万5千円','ft')+'<rect x="209" y="171" width="60" height="16" rx="8" fill="'+G+'"/>'+T(239,183,'そだつ！','fw'),'ぶたの貯金箱はそのまま、NISAはお金が育つ');
+  // ② 晴れの年と雨の年
+  const f2=fig('0 0 320 150',
+    '<path d="M14 118 L48 104 82 112 116 84 150 96 184 64 218 78 252 46 306 26 V132 H14z" fill="'+G+'" opacity=".12"/>'+
+    '<path d="M14 118 L48 104 82 112 116 84 150 96 184 64 218 78 252 46 306 26" fill="none" stroke="'+G+'" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>'+
+    '<g transform="translate(150 118)"><circle cx="-8" cy="0" r="8" fill="#b8c4cc"/><circle cx="2" cy="-5" r="10" fill="#b8c4cc"/><circle cx="12" cy="1" r="7" fill="#b8c4cc"/><rect x="-14" y="0" width="32" height="8" rx="4" fill="#b8c4cc"/><path d="M-6 13v5M3 13v5M12 13v5" stroke="'+B+'" stroke-width="2" stroke-linecap="round"/></g>'+
+    '<g transform="translate(286 52)"><circle r="9" fill="'+Y+'"/><path d="M0-15v-4M0 15v4M-15 0h-4M15 0h4M-10.500-10.500l-3-3M10.500 10.500l3 3M-10.500 10.500l-3 3M10.500-10.500l3-3" stroke="'+Y+'" stroke-width="2.500" stroke-linecap="round"/></g>'+
+    '<circle cx="14" cy="118" r="5" fill="#fff" stroke="'+G+'" stroke-width="3"/><circle cx="306" cy="26" r="5" fill="#fff" stroke="'+G+'" stroke-width="3"/>'+
+    T(22,144,'今')+T(292,144,'ずっと先')+T(96,134,'下がる年もある','fs',' style="fill:'+B+';font-weight:700"')+T(220,22,'ならすと 上がっていく','fs',' style="fill:'+G+';font-weight:700"'),'上がったり下がったりしながら、ならすと増える');
+  // ③ 1年の箱と一生の箱
+  let jar='';for(let i=0;i<5;i++){const x=14+i*60;jar+='<rect x="'+x+'" y="20" width="52" height="64" rx="12" fill="'+G+'" opacity="'+(.45+i*.13)+'"/><rect x="'+(x+14)+'" y="12" width="24" height="10" rx="4" fill="#c98742"/>'+T(x+26,50,'360','fw',' style="font-size:15px"')+T(x+26,66,'万円','fw',' style="font-size:10px"')+T(x+26,102,(i+1)+'年目')}
+  const f3=fig('0 0 320 132',jar+'<path d="M300 8v-0" />'+'<rect x="60" y="112" width="200" height="18" rx="9" fill="'+Y+'"/>'+T(160,125,'5つで 1,800万円。これで満タン','ft',' style="font-size:11.5px;fill:#5a4300"'),'360万円のびんが5つで1,800万円');
+  // ④ わが家の顔
   const adults=st.people.filter(p=>p.type==='nisa'),kidsP=st.people.filter(p=>p.type==='kids');
-  const person=(x,col,big,name)=>'<circle cx="'+x+'" cy="'+(big?26:34)+'" r="'+(big?11:8)+'" fill="'+col+'"/><path d="M'+(x-(big?16:12))+' '+(big?62:62)+'c0-'+(big?16:12)+' '+(big?7:5)+'-'+(big?20:16)+' '+(big?16:12)+'-'+(big?20:16)+'s'+(big?16:12)+' '+(big?4:4)+' '+(big?16:12)+' '+(big?20:16)+'z" fill="'+col+'"/>'+T(x,80,esc(name).slice(0,5),' class="fs" text-anchor="middle"')+T(x,98,big?'1,800万':'600万',' class="fs" text-anchor="middle"');
-  let fam='',n=adults.length+kidsP.length,gap=Math.min(62,300/Math.max(1,n)),x0=160-gap*(n-1)/2;
-  adults.forEach((p,i)=>fam+=person(x0+gap*i,G,true,p.name));kidsP.forEach((p,i)=>fam+=person(x0+gap*(adults.length+i),K,false,p.name));
+  const face=(x,col,big,name)=>{const r=big?15:12,y=big?30:36;return '<path d="M'+(x-r-5)+' '+(y+r+26)+'q0-'+(r+8)+' '+(r+5)+'-'+(r+8)+'t'+(r+5)+' '+(r+8)+'z" fill="'+col+'"/><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#fbdcc0" stroke="#e9b98f" stroke-width="1.200"/><path d="M'+(x-r)+' '+(y-2)+'a'+r+' '+r+' 0 0 1 '+(2*r)+' 0q-'+r+'-'+(r*.7)+'-'+(2*r)+' 0z" fill="#5a4636"/><circle cx="'+(x-r*.36)+'" cy="'+(y+2)+'" r="1.700" fill="#3a2a1a"/><circle cx="'+(x+r*.36)+'" cy="'+(y+2)+'" r="1.700" fill="#3a2a1a"/><path d="M'+(x-3.500)+' '+(y+r*.48)+'q3.500 3 7 0" fill="none" stroke="#3a2a1a" stroke-width="1.400" stroke-linecap="round"/><circle cx="'+(x-r*.66)+'" cy="'+(y+r*.42)+'" r="2.200" fill="#f5a6a0" opacity=".75"/><circle cx="'+(x+r*.66)+'" cy="'+(y+r*.42)+'" r="2.200" fill="#f5a6a0" opacity=".75"/>'+T(x,92,esc(name).slice(0,5),'ft',' style="font-size:11.5px"')+'<rect x="'+(x-25)+'" y="98" width="50" height="17" rx="8.500" fill="'+col+'"/>'+T(x,110.500,big?'1,800万':'600万','fw',' style="font-size:11px"')};
+  const n=adults.length+kidsP.length,gap=Math.min(62,300/Math.max(1,n)),x0=160-gap*(n-1)/2;let fam='';
+  adults.forEach((p,i)=>fam+=face(x0+gap*i,G,true,p.name));kidsP.forEach((p,i)=>fam+=face(x0+gap*(adults.length+i),K,false,p.name));
   const total=adults.length*lim.life+kidsP.length*KIDS.life;
-  const f6=n?fig('0 0 320 108',fam,'わが家の人数と枠'):'';
-  // 7. わが家の数字：残りの枠のバー
+  // ⑤ 子どもの道
+  const kid=(x,y,r,hat)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#fbdcc0" stroke="#e9b98f" stroke-width="1.200"/>'+hat+'<circle cx="'+(x-r*.36)+'" cy="'+(y+1)+'" r="1.500" fill="#3a2a1a"/><circle cx="'+(x+r*.36)+'" cy="'+(y+1)+'" r="1.500" fill="#3a2a1a"/><path d="M'+(x-3)+' '+(y+r*.45)+'q3 2.600 6 0" fill="none" stroke="#3a2a1a" stroke-width="1.300" stroke-linecap="round"/><circle cx="'+(x-r*.66)+'" cy="'+(y+r*.4)+'" r="2" fill="#f5a6a0" opacity=".75"/><circle cx="'+(x+r*.66)+'" cy="'+(y+r*.4)+'" r="2" fill="#f5a6a0" opacity=".75"/>';
+  const f5=fig('0 0 320 150',
+    kid(70,30,11,'<path d="M66 19q4-5 8 0" fill="none" stroke="#5a4636" stroke-width="2" stroke-linecap="round"/>')+
+    kid(190,28,13,'<path d="M176 24a14 14 0 0 1 28 0z" fill="'+Y+'"/><rect x="172" y="22" width="36" height="4" rx="2" fill="#e0b52e"/>')+
+    kid(283,28,14,'<path d="M265 18l18-8 18 8-18 8z" fill="#3a3550"/><path d="M301 18v9" stroke="'+Y+'" stroke-width="2"/>')+
+    '<rect x="14" y="62" width="144" height="30" rx="15" fill="'+P+'" opacity=".3"/><rect x="158" y="62" width="92" height="30" rx="15" fill="'+Y+'" opacity=".55"/><rect x="250" y="62" width="58" height="30" rx="15" fill="'+G+'"/>'+
+    T(26,82,'0歳','ft',' style="font-size:11.5px"')+T(160,56,'12歳','ft',' style="font-size:11.5px"')+T(252,56,'18歳','ft',' style="font-size:11.5px"')+
+    '<g transform="translate(86 77)"><rect x="-8" y="-3" width="16" height="13" rx="3" fill="'+P+'"/><path d="M-4.500-3v-4a4.500 4.500 0 0 1 9 0v4" fill="none" stroke="'+P+'" stroke-width="2.500"/></g>'+
+    '<g transform="translate(204 77)"><circle cx="-6" cy="0" r="5" fill="none" stroke="#a87908" stroke-width="2.500"/><path d="M-1 0h12M7 0v4M11 0v4" stroke="#a87908" stroke-width="2.500" stroke-linecap="round"/></g>'+
+    '<path d="M279 84v-9" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/><path d="M279 78c0-5-3-7-8-7 0 5 3 7 8 7z M279 76c0-5 4-8 9-8 0 5-4 8-9 8z" fill="#fff"/>'+
+    T(86,112,'かぎがかかっている','ft',' style="font-size:11.5px;fill:'+P+'"')+T(86,128,'ほぼ引き出せない')+
+    T(202,112,'かぎで開く','ft',' style="font-size:11.5px;fill:#a87908"')+T(202,128,'子どものため')+T(202,143,'なら出せる')+
+    T(281,112,'大人の','ft',' style="font-size:11.5px;fill:'+G+'"')+T(281,128,'NISAへ','ft',' style="font-size:11.5px;fill:'+G+'"')+T(281,143,'自動で'),'0歳から12歳はかぎ、12歳から条件つき、18歳で大人のNISAへ');
+  const f5b=fig('0 0 320 84',T(160,16,'1人の一生の箱 ＝ 1,800万円','ft')+'<rect x="10" y="26" width="300" height="34" rx="17" class="fb"/><rect x="10" y="26" width="104" height="34" rx="17" fill="'+K+'"/>'+T(62,48,'子ども 600万','fw')+T(212,48,'大人になってから 1,200万','ft',' style="font-size:12px"')+T(160,78,'子どもの時の分も、同じ箱に数える'),'子どもの600万円は大人の1800万円の中');
+  // ⑦ わが家の今
   const bars=st.people.map((p,i)=>{
     if(p.type!=='nisa'&&p.type!=='kids')return '';
-    const b=S.people[i].yBook,cap=p.type==='kids'?KIDS.life:lim.life,used=p.nisaUsed||0,col=TC[p.type];
+    const b=S.people[i].yBook,cap=p.type==='kids'?KIDS.life:lim.life,used=p.nisaUsed||0,col=p.type==='kids'?K:G;
     let full='';for(let j=1;j<b.length;j++){const y=S.years[j],cp=p.type==='kids'&&y-p.birthYear<18?KIDS.life:lim.life;if(b[j]>=cp-1){full=y+'年';break}}
     const pl=p.plans.filter(q=>q.monthly>0&&q.to>=NOW.y).map(q=>(q.from===q.to?q.from+'年':q.from+'〜'+q.to+'年')+'は月'+man(q.monthly)).join('、')||'積立なし';
     const pct=Math.min(100,used/cap*100);
-    return '<div class="gbar"><div class="gbh"><b>'+esc(p.name||'（名前なし）')+'</b>'+kind(p.type)+'<span>'+(full?'<b>'+full+'</b>にいっぱい':'まだいっぱいにならない')+'</span></div>'+
-      '<div class="gtrack"><i style="width:'+pct+'%;background:'+col+'"></i></div>'+
-      '<div class="gbf"><span>入れた分 '+man(used)+'</span><span>のこり '+man(Math.max(0,cap-used))+'</span></div><p class="note">'+pl+'</p></div>';
+    return '<div class="gbar"><div class="gbh"><b>'+esc(p.name||'（名前なし）')+'</b>'+kind(p.type)+'<span>'+(full?'🎉 <b>'+full+'</b>に満タン':'まだ満タンにならない')+'</span></div>'+
+      '<div class="gtrack"><i style="width:'+(pct>0?Math.max(pct,4):0)+'%;background:linear-gradient(90deg,'+col+'99,'+col+')"></i></div>'+
+      '<div class="gbf"><span>入れた分 <b>'+man(used)+'</b></span><span>満タンまで あと <b>'+man(Math.max(0,cap-used))+'</b></span></div><p class="note">📅 '+pl+'</p></div>';
   }).join('');
   const kidsM=kidsP.reduce((a,p)=>a+((p.plans.find(q=>q.from<=KIDS.from&&q.to>=KIDS.from)||{}).monthly||0),0);
   $('gBody').innerHTML=
-  c('① NISAってなに？','<p><b>お金を育てる箱</b>です。ふつうの貯金はお金がそのまま。NISAに入れると、お金が少しずつ育ちやすくなります。育った分に税金はかかりません。</p>'+f1)+
-  c('② ずっと増えるの？','<p>毎年きれいに増えるわけではありません。<b>下がる年もあります。</b>でも長く置いておくと、ならして増えていきやすい、というものです。だから、すぐ使うお金は入れません。</p>'+f2,'warn')+
-  c('③ 大人のNISA','<p>入れられる量に上限があります。</p>'+f3+'<ul><li>1年で<b>360万円</b>まで（毎月の分120万円＋別枠240万円）</li><li>一生で<b>1,800万円</b>まで。早い人は5年でいっぱい</li><li><b>いつでも引き出せる。</b>売った分は、次の年にまた入れられる</li></ul>')+
-  c('④ こどもNISA（2027年1月から）','<p>子ども用のNISAが始まります。親が子どもの名前で積み立てます。</p><ul><li>1年で<b>60万円</b>（月5万円）まで</li><li>一生で<b>600万円</b>まで（10年でいっぱい）</li></ul>'+(f6?'<p class="hl">わが家で使える箱：あわせて<b>'+man(total)+'</b></p>'+f6:''))+
-  c('⑤ 子どものお金は、いつ使える？','<p>子どものお金は、<b>すぐには引き出せません。</b></p>'+f4+'<ul><li><b>12歳から</b>は、子どものために使うなら引き出せる（子どもが紙で「いいよ」と書き、親が証券会社に申し出る）</li><li>それ以外で引き出すと税金がかかる</li><li><b>18歳</b>で大人のNISAに自動で移る</li></ul>'+f5,'warn')+
-  c('⑥ わが家の考え方','<p>こどもNISAは、<b>子どもにお金を残すためではなく、お金の勉強のため</b>。</p><ul><li>18歳でいきなり大金を渡しても、上手に使うのはむずかしい</li><li>だから一度お金に戻して、大学の費用など、使い道を<b>子どもと一緒に相談</b>する</li><li>引き出しにくいお金なので、毎月払い続けられる金額にする</li></ul>')+
-  (bars?c('⑦ わが家の今（「'+esc(cur().name)+'」から）','<p>棒が右までいっぱいになったら、その人の箱は満タンです。</p>'+bars+(kidsM?'<p class="hl">こどもNISAは'+KIDS.from+'年から、'+kidsP.length+'人で<b>月'+man(kidsM)+'</b>。児童手当をここに回す予定です。</p>':'')+'<p class="note">「いっぱいになる年」は、入力した計画どおりに積み立てた場合です。</p>'):'')+
-  c('⑧ iDeCo','<p>老後のための別の積立です。60歳まで引き出せません。今はいったん置いておきます。</p>')+
+  '<section class="ghero"><div class="ghm">'+mas()+'</div><div><b>よくわかる 積み立てガイド</b><p>3分で読めます。むずかしい計算はなし！</p></div><div class="ghc"><span>🌱 NISAはお金を育てる箱</span><span>👩 大人は1,800万円まで</span><span>🧒 子どもは600万円まで</span></div></section>'+
+  c(1,G,'NISAってなに？',say('<b>お金を育てる箱</b>だよ。入れておくと、お金が少しずつ育ちやすいんだ。')+f1+pt('育って増えた分には、<b>税金がかかりません。</b>'))+
+  c(2,B,'ずっと増えるの？',say('晴れの年も、雨の年もあるよ。','o')+f2+pt('<b>下がる年もあります。</b>でも長く置くと、ならして増えやすい。だから<b>すぐ使うお金は入れません。</b>'))+
+  c(3,G,'大人のNISA',say('箱には大きさがあるよ。1年に入れられるのは、びん1つ分。')+f3+facts([['1年で','360万円','毎月の分120万＋別枠240万'],['一生で','1,800万円','早い人は5年で満タン'],['引き出し','いつでもOK','売った分は次の年にまた入れられる']]))+
+  c(4,K,'こどもNISA <small>2027年1月から</small>',say('子ども用の小さな箱ができるよ。親が子どもの名前で積み立てるんだ。')+facts([['1年で','60万円','月5万円ずつ'],['一生で','600万円','10年で満タン']])+(n?'<p class="gsub">わが家で使える箱</p>'+fig('0 0 320 120',fam,'わが家の人数と枠')+pt('あわせて <b class="big">'+man(total)+'</b> まで入れられます。'):''))+
+  c(5,P,'子どものお金は、いつ使える？',say('子どもの箱には、かぎがかかっているよ。','o')+f5+pt('<b>12歳から</b>は、子どものために使うなら引き出せます。<br>子どもが紙に「いいよ」と書いて、親が証券会社に申し出ます。<br>それ以外で引き出すと、税金がかかります。')+f5b)+
+  c(6,V,'わが家の考え方',say('お金を残すためじゃなくて、<b>お金の勉強のため</b>だよ。')+'<div class="steps"><div><i>💰</i><p><b>18歳でいきなり渡さない</b><small>大金を上手に使うのはむずかしいから</small></p></div><div><i>🗣️</i><p><b>使い道を子どもと相談する</b><small>一度お金に戻して、一緒に考える</small></p></div><div><i>🎓</i><p><b>大学の費用などに使う</b><small>子どもの未来のために</small></p></div><div><i>🤝</i><p><b>むりのない金額にする</b><small>引き出しにくいお金なので、毎月払い続けられる額で</small></p></div></div>')+
+  (bars?c(7,G,'わが家の今 <small>「'+esc(cur().name)+'」</small>',say('棒が右はしまで行ったら、その人の箱は満タン！')+bars+(kidsM?pt('こどもNISAは'+KIDS.from+'年から、'+kidsP.length+'人で<b>月'+man(kidsM)+'</b>。<b>児童手当</b>をここに回す予定です。'):'')+'<p class="note">「満タンになる年」は、入力した計画どおりに積み立てた場合です。</p>'):'')+
+  c(8,'#93a096','iDeCoは？',say('老後のための別の積立だよ。60歳まで引き出せないから、今はいったん置いておこう。'))+
+  '<section class="card gd gsum" style="--tint:'+Y+'"><h3>🌟 まとめ</h3><ul><li>NISAは<b>お金を育てる箱</b>。下がる年もあるけど、長く置くと育ちやすい</li><li>大人は<b>一生で1,800万円</b>、子どもは<b>600万円</b>まで</li><li>大人はいつでも引き出せる。<b>子どもは12歳までかぎつき</b></li><li>子どもの分は、<b>お金の勉強</b>のために使う</li></ul></section>'+
   '<p class="foot">制度は2026年11月時点。金融庁「令和8年度税制改正について」（2025年12月）をもとにしています。こどもNISAの細かい手続きは、始まる前に証券会社の案内で確かめてください。「10万5千円」は年5%増えた場合のたとえで、約束ではありません。</p>';
 }
 function renderScen(){
